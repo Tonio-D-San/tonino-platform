@@ -1,6 +1,47 @@
 name: tonino-platform
 
 services:
+  people:
+    build:
+      context: ./services/people
+      dockerfile: Dockerfile
+      secrets:
+        - maven_settings
+
+    container_name: people
+
+    environment:
+      # Spring
+      PROFILE: ${PROFILE}
+      SERVER_PORT: ${SERVER_PORT}
+
+      # PostgreSQL
+      DB_PEOPLE_USER: ${DB_PEOPLE_USER}
+      DB_PEOPLE_PASSWORD: ${DB_PEOPLE_PASSWORD}
+      DB_PEOPLE_NAME: ${DB_PEOPLE_NAME}
+
+      # Keycloak
+      KEYCLOAK_REALM_NAME: ${KEYCLOAK_REALM_NAME}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      KC_ADMIN_CLIENT_ID: ${KC_ADMIN_CLIENT_ID}
+      KC_ADMIN_CLIENT_SECRET: ${KC_ADMIN_CLIENT_SECRET}
+
+      # Override importanti per ambiente Docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      KEYCLOAK_HOST: keycloak
+      KEYCLOAK_PORT: 8080
+
+    ports:
+      - "${SERVER_PORT}:${SERVER_PORT}"
+
+    depends_on:
+      - postgres
+      - keycloak
+
+    networks:
+      - backend-network
+
   sonarqube:
     image: sonarqube:community
     container_name: sonarqube
