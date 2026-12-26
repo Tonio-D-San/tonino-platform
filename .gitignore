@@ -39,3 +39,9 @@ build/
 
 ### platform ###
 logs
+
+# Claude Code: si versiona CLAUDE.md, skills/ e docs/; il resto di .claude/ è locale
+.claude/*
+!.claude/CLAUDE.md
+!.claude/skills/
+!.claude/docs/
