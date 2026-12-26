@@ -63,7 +63,11 @@ public class GroupComponentImpl implements GroupComponent {
 
   @Override
   public Group updateByUuid(Principal principal, UUID uuid, UpdateGroup update) {
-    return mapper.toDto(service.update(principal, mapper.updateToModel(update)));
+    GroupModel model = service.findByUuid(principal, uuid);
+    if (update.description() != null) {
+      model.setDescription(update.description());
+    }
+    return mapper.toDto(service.update(principal, model));
   }
 
   @Override
