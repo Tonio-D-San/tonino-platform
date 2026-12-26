@@ -3,6 +3,7 @@ package it.asansonne.common.graphql.jpa.kc.csr.component.impl;
 import it.asansonne.common.graphql.dto.page.OutputPage;
 import it.asansonne.common.graphql.jpa.kc.csr.component.GroupComponent;
 import it.asansonne.common.graphql.jpa.kc.csr.service.GroupService;
+import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
 import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
@@ -39,8 +40,7 @@ public class GroupComponentImpl implements GroupComponent {
 
   @Override
   public Boolean deleteByUuid(Principal principal, UUID uuid) {
-    return false;
-//    return service.deleteByUuid(principal, uuid); //TODO: implementare
+    return service.deleteByUuid(principal, service.findByUuid(principal, uuid));
   }
 
   @Override
@@ -61,6 +61,10 @@ public class GroupComponentImpl implements GroupComponent {
 
   @Override
   public Group updateByUuid(Principal principal, UUID uuid, UpdateGroup input) {
-    return mapper.toDto(service.update(principal, mapper.toModel(input)));
+    GroupModel model = service.findByUuid(principal, uuid);
+    if (input.description() != null) {
+      model.setDescription(input.description());
+    }
+    return mapper.toDto(service.update(principal, model));
   }
 }

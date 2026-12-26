@@ -14,6 +14,7 @@ import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.identity.dto.response.Group;
 import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -67,7 +68,7 @@ public class GroupMapper
         .path(model.getPath())
         .description(model.getDescription())
         .users(
-            model.getUsers().stream()
+            model.getUsers() == null ? List.of() : model.getUsers().stream()
                 .map(bu -> new UserMapper().toLittleDto(bu))
                 .toList())
         .build();
