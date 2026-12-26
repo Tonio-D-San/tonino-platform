@@ -53,6 +53,12 @@ Mettere ordine nel repository prima di applicare il flusso.
 - **E0.3 – Documenti di processo e template** (`type:task`)
   `docs/process/*` e `.github/` (template di issue e PR).
   Accettazione: documenti su `develop`, template visibili alla creazione di una issue.
+- **E0.4 – Rinominare `infr/` in `infra/`** (`type:task`, `area:infra`)
+  `infr/proxy/compose.yml` oggi è vuoto. Aggiornare anche i riferimenti in `.claude/CLAUDE.md`, `README.md` e `docs/process/INFRASTRUCTURE.md`.
+  Accettazione: nessun riferimento a `infr/` nel repository.
+- **E0.5 – Eliminare i branch del proxy non integrati** (`type:task`)
+  Dopo aver aperto E10.4 ed E12.5, che ne riportano il contenuto, cancellare i branch remoti `feature/add-dev-proxy` e `feature/add-traefik` nella platform e in identity-service, e il branch locale `feature/add-dev-proxy`.
+  Accettazione: in entrambi i repository restano solo `main`, `develop` e branch legati a issue aperte.
 
 ### E1 – CRUD gruppi nelle librerie identity
 Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
@@ -113,6 +119,9 @@ Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 
 - **E8.1 – SonarCloud in CI** (`type:task`)
+  SonarCloud è un servizio online: niente compose né server locale. Setup su sonarcloud.io (organizzazione `Tonio-D-San`, progetto `tonino-platform`), token nel secret `SONAR_TOKEN`, passo `mvn clean verify sonar:sonar` con `sonar.host.url=https://sonarcloud.io`, `sonar.organization` e `sonar.projectKey`.
+  `mvn-sonar.cmd` oggi punta a `http://localhost:9000` e usa `${SONAR_USER_TOKEN}`, sintassi bash non valida in `.cmd`: aggiornarlo per SonarCloud oppure eliminarlo se basta la CI.
+  Accettazione: analisi visibile su sonarcloud.io e nelle PR.
 - **E8.2 – OWASP dependency-check in CI** (`type:task`): profilo `security-scan`, soglia di fallimento concordata.
 
 ### E9 – Automazione del tracking
@@ -129,6 +138,9 @@ Label: `type:epic`, `area:identity-service` · Milestone: 1.5.0
 - **E10.1 – identity-service su platform 1.5.x** (`type:task`)
 - **E10.2 – Immagini Docker su GHCR** (`type:task`): identity-service e identity-console.
 - **E10.3 – Compose dello stack completo** (`type:task`): PostgreSQL, Keycloak, identity-service, console, proxy, con health check.
+- **E10.4 – Proxy Traefik di sviluppo e Mailpit** (`type:task`, `area:infra`)
+  Recuperare il lavoro di `feature/add-dev-proxy`: commit `a5cfc60` nella platform (`infra/proxy`, `infra/dev-tools`) e `952b88d` in identity-service (compose del servizio). Tenere Mailpit per le email di Keycloak in sviluppo; **non** riportare SonarQube (si usa SonarCloud, E8.1). Dashboard Traefik esposta solo su `127.0.0.1`.
+  Accettazione: `docker compose up` avvia proxy e Mailpit, il servizio risponde tramite Traefik, le email di Keycloak arrivano su Mailpit.
 
 ### E11 – Test di rilascio
 Label: `type:epic`, `area:infra` · Milestone: 1.5.0
@@ -146,3 +158,6 @@ Label: `type:epic`, `area:infra` · Milestone: 1.6.0
 - **E12.2 – Cluster locale k3d e verifica** (`type:task`)
 - **E12.3 – Scelta dell'hosting free** (`type:task`): confronto documentato in INFRASTRUCTURE.md.
 - **E12.4 – Deploy dalla CI** (`type:task`)
+- **E12.5 – Proxy Traefik di produzione con HTTPS** (`type:task`, `area:infra`)
+  Recuperare il lavoro di `feature/add-traefik`: commit `0aad1bd` nella platform e `f4f7858` in identity-service. Redirect HTTP→HTTPS, certificati Let's Encrypt (`ACME_EMAIL` da variabile, mai nel repository). Da adattare all'hosting scelto in E12.3 (Ingress su k3s o Cloudflare Tunnel).
+  Accettazione: lo stack ospitato risponde in HTTPS con certificato valido.

@@ -10,12 +10,14 @@ Vincolo: budget zero. Si usano solo strumenti gratuiti o free tier senza scadenz
 | CI/CD | GitHub Actions | Minuti illimitati sui repo pubblici, nessun server da gestire | Jenkins: richiede un host sempre acceso e manutenzione |
 | Artefatti Maven | GitHub Packages | Già in uso (`distributionManagement` nel parent) | Maven Central: processo di pubblicazione più pesante |
 | Immagini Docker | GHCR (`ghcr.io`) | Gratis per immagini pubbliche, stessa autenticazione di GitHub | Docker Hub: limiti di pull |
-| Qualità | SonarCloud | Gratis per repo pubblici; `mvn-sonar.cmd` esiste già | SonarQube self-hosted: serve un server |
+| Qualità | SonarCloud | Gratis per repo pubblici. Nessun server né compose: l'analisi parte dal plugin Maven in CI | SonarQube self-hosted, anche in compose: server e volumi da mantenere |
 | Sicurezza dipendenze | OWASP dependency-check | Già nel profilo `security-scan` | — |
 | Sicurezza immagini | Trivy | Open source, action ufficiale | — |
 | Test di carico | k6 | Open source, script versionabili, gira in CI | JMeter: più pesante da mantenere |
 | Test e2e | Newman (API), Playwright (console) | Gratis, girano in CI | — |
-| Runtime attuale | Docker Compose in locale | Compose già presenti (`infr/proxy`, `services/identity-service`) | — |
+| Runtime attuale | Docker Compose in locale | Compose già presenti (`infr/proxy`, `services/identity-service`). `infr/` diventerà `infra/` (task E0.4) | — |
+| Reverse proxy | Traefik | Routing tramite label Docker; in produzione HTTPS con Let's Encrypt | — |
+| Email in sviluppo | Mailpit | Cattura in locale le email di Keycloak, senza invii reali | — |
 | Kubernetes locale | k3d | k3s in Docker, leggero, identico all'hosting futuro | minikube: più risorse |
 
 ## Ambienti
