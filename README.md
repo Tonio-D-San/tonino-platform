@@ -17,7 +17,7 @@ Platform di **librerie Java riutilizzabili** (Spring Boot) con interfacce comuni
 | `services/identity-service`        | Servizio Identity (submodule, repository separata)          |
 | `services/db`, `services/keycloak` | Script e configurazione di database e Keycloak              |
 | `apps/identity-console`            | Frontend Next.js (pnpm)                                     |
-| `infr/proxy`                       | Configurazione del proxy (Docker Compose)                   |
+| `infra/proxy`                      | Configurazione del proxy (Docker Compose)                   |
 
 Non tutte le librerie di identità sono complete: lo stato di avanzamento è nei singoli moduli.
 

@@ -35,7 +35,7 @@ Platform di **librerie riutilizzabili** (Spring Boot) con interfacce comuni, log
 | `services/identity-service` | Submodule: servizio Identity, repository separata |
 | `services/db`, `services/keycloak` | Script e configurazione di database e Keycloak |
 | `apps/identity-console` | Frontend Next.js (pnpm) |
-| `infr/proxy` | Configurazione del proxy (compose) |
+| `infra/proxy` | Configurazione del proxy (compose) |
 
 Le librerie di identità (`common-identity-*`) sono ancora in sviluppo: non tutte sono complete.
 
