@@ -1,0 +1,148 @@
+# Backlog iniziale
+
+Da inserire a mano su GitHub, in quest'ordine: label, milestone, Project, issue. Le epiche vanno create prima dei loro task, poi i task si collegano come **sub-issue** dell'epica.
+
+I riferimenti `E1`, `E1.1`… servono solo qui: su GitHub ogni issue avrà il suo numero, da usare nel nome del branch.
+
+## 1. Label
+
+| Nome | Colore | Descrizione |
+| --- | --- | --- |
+| `type:epic` | `#5319e7` | Epica con sub-issue |
+| `type:task` | `#0e8a16` | Task di sviluppo |
+| `type:bug` | `#d73a4a` | Difetto |
+| `blocker` | `#b60205` | Blocca gli sviluppi |
+| `hotfix` | `#e99695` | Difetto in una versione pubblicata |
+| `area:common-core` | `#c5def5` | |
+| `area:common-rest` | `#c5def5` | |
+| `area:common-graphql` | `#c5def5` | |
+| `area:common-jpa` | `#c5def5` | |
+| `area:common-keycloak` | `#c5def5` | |
+| `area:common-identity` | `#c5def5` | Moduli `common-identity-*` |
+| `area:identity-service` | `#bfdadc` | |
+| `area:console` | `#bfdadc` | `apps/identity-console` |
+| `area:infra` | `#fef2c0` | CI, Docker, Kubernetes |
+| `area:process` | `#fef2c0` | Processo e documentazione |
+
+## 2. Milestone
+
+| Titolo | Descrizione |
+| --- | --- |
+| `1.3.0 – Identity libs complete` | Vedi ROADMAP.md |
+| `1.4.0 – Qualità e CI` | Vedi ROADMAP.md |
+| `1.5.0 – Identity deployabile` | Vedi ROADMAP.md |
+| `1.6.0 – Kubernetes e hosting` | Vedi ROADMAP.md |
+
+## 3. Project
+
+Project "tonino-platform", vista Board, campo Status con: `Backlog`, `Ready`, `In progress`, `Blocked`, `In review`, `Done`. Aggiungi le issue di entrambi i repository (platform e identity-service).
+
+## 4. Issue
+
+### E0 – Avvio del processo
+Label: `type:epic`, `area:process` · Milestone: 1.3.0
+
+Mettere ordine nel repository prima di applicare il flusso.
+
+- **E0.1 – Chiudere le modifiche aperte su develop** (`type:task`)
+  Le modifiche non committate (GroupComponentImpl, GroupMapper, test nuovi, `pom.xml`, `.gitignore`, `README.md`, `graphify.ps1`) vanno in micro-commit coerenti o su un branch di task.
+  Accettazione: `git status` pulito su `develop`, `mvn clean verify` verde.
+- **E0.2 – Triage dei branch esistenti** (`type:task`)
+  `feature/create-user`, `feature/create/group`, `feature/add-dev-proxy`, `origin/feature/add-traefik`: per ognuno, merge, chiusura o conversione in issue.
+  Accettazione: restano solo `main`, `develop` e i branch legati a issue aperte.
+- **E0.3 – Documenti di processo e template** (`type:task`)
+  `docs/process/*` e `.github/` (template di issue e PR).
+  Accettazione: documenti su `develop`, template visibili alla creazione di una issue.
+
+### E1 – CRUD gruppi nelle librerie identity
+Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
+
+- **E1.1 – Test e completamento GroupComponent/GroupService in common-identity-rest-jpa** (`type:task`)
+  Accettazione: create, read, update, delete e ricerca con `Specification` testati; sincronizzazione con Keycloak verificata con mock di `KcService`.
+- **E1.2 – Test e completamento GroupComponent/GroupService in common-identity-graphql-jpa** (`type:task`)
+  Accettazione: come E1.1, più le mutation e query GraphQL.
+- **E1.3 – Test dei GroupMapper** (`type:task`)
+  Accettazione: mapping request → model → response coperto in entrambe le librerie.
+
+### E2 – CRUD utenti nelle librerie identity
+Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
+
+- **E2.1 – Test e completamento UserComponent/UserService in common-identity-rest-jpa** (`type:task`)
+- **E2.2 – Test e completamento UserComponent/UserService in common-identity-graphql-jpa** (`type:task`)
+- **E2.3 – Test di UserMapper e UserSpecificationUtils** (`type:task`)
+  Accettazione per tutti: operazioni e filtri di `FilterUser` testati, errori di Keycloak gestiti (`KeycloakCallException`).
+
+### E3 – Allineamento delle librerie identity
+Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
+
+- **E3.1 – Autoconfigurazione per common-identity-graphql-jpa** (`type:task`)
+  `common-identity-rest-jpa` ha `CommonIdentityRestJpaAutoConfiguration`, la variante GraphQL no.
+  Accettazione: la libreria si attiva con la sola dipendenza, test con `ApplicationContextRunner`.
+- **E3.2 – Valutare l'estrazione del codice JPA comune** (`type:task`)
+  Repository, specification, model e servizi sono duplicati tra le varianti REST e GraphQL. Valutare un modulo comune (es. `common-identity-jpa`).
+  Accettazione: decisione documentata; se positiva, nuova epica.
+
+### E4 – Test delle librerie di base
+Label: `type:epic` · Milestone: 1.3.0
+
+- **E4.1 – Test di common-keycloak** (`type:task`, `area:common-keycloak`): `KcServiceImpl`, `KcComponentImpl`, `KeycloakRestErrorHandler`, `RestCall`.
+- **E4.2 – Test di common-rest e common-graphql** (`type:task`): controller generici ed exception handler.
+- **E4.3 – Test di common-core e common-jpa** (`type:task`).
+
+### E5 – Release 1.3.0
+Label: `type:epic`, `area:process` · Milestone: 1.3.0
+
+- **E5.1 – Release PR develop → main e SNAPSHOT** (`type:task`)
+- **E5.2 – Release 1.3.0, tag e GitHub Release** (`type:task`)
+
+### E6 – Pipeline CI
+Label: `type:epic`, `area:infra` · Milestone: 1.4.0
+
+- **E6.1 – Workflow build e test su PR** (`type:task`): `mvn clean verify` con JDK 25 su ogni PR verso `epic/*`, `develop`, `main`.
+- **E6.2 – Pubblicazione SNAPSHOT su merge in main** (`type:task`): deploy su GitHub Packages con `GITHUB_TOKEN`.
+- **E6.3 – Release da tag** (`type:task`): un tag `vX.Y.Z` pubblica la release e crea la GitHub Release.
+- **E6.4 – Branch protection su main e develop** (`type:task`): check obbligatori, niente push diretti.
+
+### E7 – Test di integrazione
+Label: `type:epic`, `area:infra` · Milestone: 1.4.0
+
+- **E7.1 – Testcontainers PostgreSQL per le librerie identity** (`type:task`)
+- **E7.2 – Testcontainers Keycloak per common-keycloak** (`type:task`), con il realm di `services/keycloak`.
+
+### E8 – Qualità e sicurezza
+Label: `type:epic`, `area:infra` · Milestone: 1.4.0
+
+- **E8.1 – SonarCloud in CI** (`type:task`)
+- **E8.2 – OWASP dependency-check in CI** (`type:task`): profilo `security-scan`, soglia di fallimento concordata.
+
+### E9 – Automazione del tracking
+Label: `type:epic`, `area:process` · Milestone: 1.4.0
+
+- **E9.1 – Script gh per label, milestone e issue** (`type:task`)
+  Script idempotente che crea label e milestone da questo file e le issue mancanti.
+  Accettazione: due esecuzioni consecutive non creano duplicati.
+- **E9.2 – Template di issue e PR in identity-service** (`type:task`)
+
+### E10 – Stack completo in locale
+Label: `type:epic`, `area:identity-service` · Milestone: 1.5.0
+
+- **E10.1 – identity-service su platform 1.5.x** (`type:task`)
+- **E10.2 – Immagini Docker su GHCR** (`type:task`): identity-service e identity-console.
+- **E10.3 – Compose dello stack completo** (`type:task`): PostgreSQL, Keycloak, identity-service, console, proxy, con health check.
+
+### E11 – Test di rilascio
+Label: `type:epic`, `area:infra` · Milestone: 1.5.0
+
+- **E11.1 – Smoke test** (`type:task`): health check dopo `compose up`.
+- **E11.2 – e2e API con Postman e Newman** (`type:task`)
+- **E11.3 – e2e console con Playwright** (`type:task`, `area:console`)
+- **E11.4 – Test di carico con k6** (`type:task`): soglie su p95 ed error rate.
+- **E11.5 – Trivy sulle immagini** (`type:task`)
+
+### E12 – Kubernetes
+Label: `type:epic`, `area:infra` · Milestone: 1.6.0
+
+- **E12.1 – Manifest Kubernetes dello stack** (`type:task`): Helm o Kustomize, da decidere nel task.
+- **E12.2 – Cluster locale k3d e verifica** (`type:task`)
+- **E12.3 – Scelta dell'hosting free** (`type:task`): confronto documentato in INFRASTRUCTURE.md.
+- **E12.4 – Deploy dalla CI** (`type:task`)
