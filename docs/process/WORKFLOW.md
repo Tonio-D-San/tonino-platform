@@ -34,6 +34,8 @@ Altre label: `area:<modulo>` (es. `area:common-keycloak`, `area:identity-service
 | `fix/<n>-<slug>` | `develop` | `develop` | Difetto di libreria non ancora rilasciato |
 | `hotfix/<n>-<slug>` | `main` | `main`, poi `develop` | Difetto in una versione pubblicata |
 
+Il **branch predefinito** del repository è `develop`: GitHub legge da lì i template di issue e PR, e le PR propongono `develop` come destinazione.
+
 `<n>` è il numero della issue, `<slug>` è una descrizione breve in kebab-case. Esempio: `epic/12-identity-group-crud`, `task/15-group-component-tests`.
 
 ```text
@@ -51,6 +53,9 @@ task/14          ●─●
 
 - Ogni modifica parte da una issue. Niente lavoro senza issue.
 - Una PR chiude esattamente una issue (`Closes #n`).
+- GitHub chiude in automatico la issue citata con `Closes #n` solo quando la PR entra nel branch predefinito (`develop`). Per gli altri merge:
+  - **task → epica**: chiudi a mano la issue del task subito dopo il merge, oppure riporta un `Closes #…` per ogni task nella PR epica → `develop`;
+  - **hotfix → `main`**: chiudi a mano la issue dopo il merge su `main`.
 - Merge con **merge commit**, niente squash. Niente rebase né force push su branch condivisi.
 - Commit nel formato `[TASK] Short descriptive message`, piccoli e atomici.
 - `git pull` (merge) prima di ogni commit e di ogni push.
@@ -61,7 +66,7 @@ task/14          ●─●
 1. **Epica**: crea la issue `type:epic`, assegnala alla milestone, crea `epic/<n>-<slug>` da `develop`.
 2. **Task**: crea la sub-issue `type:task`, poi `task/<n>-<slug>` dall'epica.
 3. **Sviluppo**: TDD (RED, GREEN, REFACTOR), `mvn clean verify` sul modulo toccato.
-4. **PR task → epica**: CI verde, Definition of Done rispettata, merge.
+4. **PR task → epica**: CI verde, Definition of Done rispettata, merge, chiusura a mano della issue del task.
 5. **Epica conclusa**: tutte le sub-issue chiuse. Merge di `develop` nell'epica, verifica, PR epica → `develop`.
 6. **Release PR `develop` → `main`**: superati i gate di test (sotto), merge e pubblicazione SNAPSHOT.
 7. **Fine milestone**: release della versione (vedi [Release](#release)).
