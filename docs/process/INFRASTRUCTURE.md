@@ -15,7 +15,7 @@ Vincolo: budget zero. Si usano solo strumenti gratuiti o free tier senza scadenz
 | Sicurezza immagini | Trivy | Open source, action ufficiale | — |
 | Test di carico | k6 | Open source, script versionabili, gira in CI | JMeter: più pesante da mantenere |
 | Test e2e | Newman (API), Playwright (console) | Gratis, girano in CI | — |
-| Runtime attuale | Docker Compose in locale | Compose già presenti (`infr/proxy`, `services/identity-service`). `infr/` diventerà `infra/` (task E0.4) | — |
+| Runtime attuale | Docker Compose in locale | Compose già presenti (`infra/proxy`, `services/identity-service`) | — |
 | Reverse proxy | Traefik | Routing tramite label Docker; in produzione HTTPS con Let's Encrypt | — |
 | Email in sviluppo | Mailpit | Cattura in locale le email di Keycloak, senza invii reali | — |
 | Kubernetes locale | k3d | k3s in Docker, leggero, identico all'hosting futuro | minikube: più risorse |
