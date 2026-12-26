@@ -39,6 +39,7 @@ build/
 
 ### platform ###
 logs
+graphify-out/
 
 # Claude Code: si versiona CLAUDE.md, skills/ e docs/; il resto di .claude/ è locale
 .claude/*
