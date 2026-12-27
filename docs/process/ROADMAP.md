@@ -35,11 +35,12 @@ Criteri di uscita:
 - Smoke, e2e (Newman, Playwright) e carico (k6) eseguiti in CI sulla release PR.
 - Trivy sulle immagini.
 
-## 1.6.0 – Kubernetes e hosting
+## 1.6.0 – Deploy sul NAS
 
-Lo stack gira su Kubernetes e ha un hosting pubblico gratuito.
+Lo stack gira sul NAS di casa, gestito da [nas-control](https://github.com/Tonio-D-San/nas-control) (architettura in `docs/home-platform.md` di quel repository).
 
 Criteri di uscita:
-- Manifest Kubernetes (Helm o Kustomize) testati in locale con k3d.
-- Hosting free scelto e documentato in [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
-- Deploy dalla CI verso l'ambiente ospitato.
+- identity-service e identity-console sono app del catalogo di nas-control (`ops/apps/<app>`), con immagini GHCR a tag fisso.
+- Login sul realm `tonino` del Keycloak condiviso del NAS.
+- Aggiornamenti con il flusso pull: nuova immagine su GHCR, PR del tag in nas-control, deploy dal pannello.
+- Demo pubblica raggiungibile tramite Tailscale Funnel; il resto solo in LAN o VPN.
