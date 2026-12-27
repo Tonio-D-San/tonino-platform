@@ -69,6 +69,8 @@ Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
   Accettazione: come E1.1, più le mutation e query GraphQL.
 - **E1.3 – Test dei GroupMapper** (`type:task`)
   Accettazione: mapping request → model → response coperto in entrambe le librerie.
+- **E1.4 – updateKcGroup e cancellazione idempotente in common-keycloak** (`type:task`)
+  Accettazione: `KcService`/`KcComponent` espongono `updateKcGroup` (con `UpdateKcGroup`); `deleteKcGroup` tratta il 404 come successo; l'update del gruppo nelle librerie identity aggiorna anche la descrizione su Keycloak.
 
 ### E2 – CRUD utenti nelle librerie identity
 Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
@@ -116,6 +118,7 @@ Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 
 - **E7.1 – Testcontainers PostgreSQL per le librerie identity** (`type:task`)
+  Accettazione: su PostgreSQL reale verificati `GroupRepository.existsByUuidAndUsersIsNotEmpty` e il rollback di `GroupComponentImpl.deleteByUuid` quando Keycloak fallisce (oggi coperti solo da mock).
 - **E7.2 – Testcontainers Keycloak per common-keycloak** (`type:task`), con il realm di `services/keycloak`.
 
 ### E8 – Qualità e sicurezza

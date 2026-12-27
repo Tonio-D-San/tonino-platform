@@ -50,6 +50,7 @@ public class GroupServiceImpl implements GroupService {
   @Override
   public Boolean deleteByUuid(Principal principal, GroupModel model) {
     repository.delete(model);
+    repository.flush();
     return true;
   }
 
@@ -71,6 +72,11 @@ public class GroupServiceImpl implements GroupService {
   @Override
   public GroupModel update(Principal principal, GroupModel model) {
     return repository.saveAndFlush(model);
+  }
+
+  @Override
+  public boolean hasUsers(GroupModel model) {
+    return repository.existsByUuidAndUsersIsNotEmpty(model.getUuid());
   }
 
   private GroupModel findByUuid(UUID uuid) {
