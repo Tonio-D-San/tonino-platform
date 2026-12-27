@@ -21,7 +21,7 @@ I riferimenti `E1`, `E1.1`… servono solo qui: su GitHub ogni issue avrà il su
 | `area:common-identity` | `#c5def5` | Moduli `common-identity-*` |
 | `area:identity-service` | `#bfdadc` | |
 | `area:console` | `#bfdadc` | `apps/identity-console` |
-| `area:infra` | `#fef2c0` | CI, Docker, Kubernetes |
+| `area:infra` | `#fef2c0` | CI, Docker, deploy sul NAS |
 | `area:process` | `#fef2c0` | Processo e documentazione |
 
 ## 2. Milestone
@@ -31,11 +31,11 @@ I riferimenti `E1`, `E1.1`… servono solo qui: su GitHub ogni issue avrà il su
 | `1.3.0 – Identity libs complete` | Vedi ROADMAP.md |
 | `1.4.0 – Qualità e CI` | Vedi ROADMAP.md |
 | `1.5.0 – Identity deployabile` | Vedi ROADMAP.md |
-| `1.6.0 – Kubernetes e hosting` | Vedi ROADMAP.md |
+| `1.6.0 – Deploy sul NAS` | Vedi ROADMAP.md |
 
 ## 3. Project
 
-Project "tonino-platform", vista Board, campo Status con: `Backlog`, `Ready`, `In progress`, `Blocked`, `In review`, `Done`. Aggiungi le issue di entrambi i repository (platform e identity-service).
+Project "tonino-platform", vista Board, campo Status con: `Backlog`, `Ready`, `In progress`, `Blocked`, `In review`, `Done`. Aggiungi le issue di tutti i repository (platform, identity-service, nas-control).
 
 ## 4. Issue
 
@@ -57,7 +57,7 @@ Mettere ordine nel repository prima di applicare il flusso.
   `infr/proxy/compose.yml` oggi è vuoto. Aggiornare anche i riferimenti in `.claude/CLAUDE.md`, `README.md` e `docs/process/INFRASTRUCTURE.md`.
   Accettazione: nessun riferimento a `infr/` nel repository.
 - **E0.5 – Eliminare i branch del proxy non integrati** (`type:task`)
-  Dopo aver aperto E10.4 ed E12.5, che ne riportano il contenuto, cancellare i branch remoti `feature/add-dev-proxy` e `feature/add-traefik` nella platform e in identity-service, e il branch locale `feature/add-dev-proxy`.
+  Dopo aver aperto E10.4, che recupera Mailpit (il resto non serve più: si usa Caddy), cancellare i branch remoti `feature/add-dev-proxy` e `feature/add-traefik` nella platform e in identity-service, e il branch locale `feature/add-dev-proxy`.
   Accettazione: in entrambi i repository restano solo `main`, `develop` e branch legati a issue aperte.
 
 ### E1 – CRUD gruppi nelle librerie identity
@@ -108,6 +108,9 @@ Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 - **E6.2 – Pubblicazione SNAPSHOT su merge in main** (`type:task`): deploy su GitHub Packages con `GITHUB_TOKEN`.
 - **E6.3 – Release da tag** (`type:task`): un tag `vX.Y.Z` pubblica la release e crea la GitHub Release.
 - **E6.4 – Branch protection su main e develop** (`type:task`): check obbligatori, niente push diretti.
+- **E6.5 – Controllo del collegamento PR → issue** (`type:task`)
+  Un workflow su `pull_request` (eventi `opened`, `edited`, `synchronize`) fallisce se il testo della PR non contiene `Closes #<numero>`. Nato dalla PR #7, rimasta con `Closes #` senza numero e quindi non collegata alla #5.
+  Accettazione: una PR senza `Closes #<numero>` ha il check rosso; con il numero è verde. Il check è tra quelli obbligatori di E6.4.
 
 ### E7 – Test di integrazione
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
@@ -138,9 +141,9 @@ Label: `type:epic`, `area:identity-service` · Milestone: 1.5.0
 - **E10.1 – identity-service su platform 1.5.x** (`type:task`)
 - **E10.2 – Immagini Docker su GHCR** (`type:task`): identity-service e identity-console.
 - **E10.3 – Compose dello stack completo** (`type:task`): PostgreSQL, Keycloak, identity-service, console, proxy, con health check.
-- **E10.4 – Proxy Traefik di sviluppo e Mailpit** (`type:task`, `area:infra`)
-  Recuperare il lavoro di `feature/add-dev-proxy`: commit `a5cfc60` nella platform (`infra/proxy`, `infra/dev-tools`) e `952b88d` in identity-service (compose del servizio). Tenere Mailpit per le email di Keycloak in sviluppo; **non** riportare SonarQube (si usa SonarCloud, E8.1). Dashboard Traefik esposta solo su `127.0.0.1`.
-  Accettazione: `docker compose up` avvia proxy e Mailpit, il servizio risponde tramite Traefik, le email di Keycloak arrivano su Mailpit.
+- **E10.4 – Caddy e Mailpit per lo sviluppo locale** (`type:task`, `area:infra`)
+  Proxy di sviluppo con **Caddy**, lo stesso del NAS: `infra/proxy/compose.yml` e un `Caddyfile` per servizio, come il catalogo di nas-control. Dal branch `feature/add-dev-proxy` si recupera **solo Mailpit** (commit `a5cfc60`, `infra/dev-tools/compose.dev.yml`); Traefik e SonarQube non si riportano (Caddy è la scelta unica, SonarCloud per la qualità).
+  Accettazione: `docker compose up` avvia Caddy e Mailpit, il servizio risponde tramite Caddy, le email di Keycloak arrivano su Mailpit; porte di sviluppo solo su `127.0.0.1`.
 
 ### E11 – Test di rilascio
 Label: `type:epic`, `area:infra` · Milestone: 1.5.0
@@ -151,13 +154,23 @@ Label: `type:epic`, `area:infra` · Milestone: 1.5.0
 - **E11.4 – Test di carico con k6** (`type:task`): soglie su p95 ed error rate.
 - **E11.5 – Trivy sulle immagini** (`type:task`)
 
-### E12 – Kubernetes
+### E12 – Deploy sul NAS
 Label: `type:epic`, `area:infra` · Milestone: 1.6.0
 
-- **E12.1 – Manifest Kubernetes dello stack** (`type:task`): Helm o Kustomize, da decidere nel task.
-- **E12.2 – Cluster locale k3d e verifica** (`type:task`)
-- **E12.3 – Scelta dell'hosting free** (`type:task`): confronto documentato in INFRASTRUCTURE.md.
-- **E12.4 – Deploy dalla CI** (`type:task`)
-- **E12.5 – Proxy Traefik di produzione con HTTPS** (`type:task`, `area:infra`)
-  Recuperare il lavoro di `feature/add-traefik`: commit `0aad1bd` nella platform e `f4f7858` in identity-service. Redirect HTTP→HTTPS, certificati Let's Encrypt (`ACME_EMAIL` da variabile, mai nel repository). Da adattare all'hosting scelto in E12.3 (Ingress su k3s o Cloudflare Tunnel).
-  Accettazione: lo stack ospitato risponde in HTTPS con certificato valido.
+Le app girano sul NAS come app del catalogo di nas-control. Il lavoro sul NAS si fa nel repository nas-control (epiche N4 e N8); qui restano le parti che riguardano questo repository.
+
+- **E12.1 – Immagini pronte per il NAS** (`type:task`)
+  Immagini di identity-service e console su GHCR con tag di versione (mai solo `latest`); JVM con `-XX:MaxRAMPercentage`; health check esposto (`/actuator/health`).
+  Accettazione: le immagini partono con `mem_limit` di 512m (service) e 256m (console) senza errori di memoria.
+- **E12.2 – Realm `tonino` per il Keycloak condiviso** (`type:task`)
+  Export del realm da `services/keycloak` pronto per l'import nel Keycloak del NAS (nas-control N4.1); URL e client configurabili per ambiente.
+  Accettazione: il realm si importa senza modifiche manuali e il login funziona.
+- **E12.3 – App nel catalogo di nas-control** (`type:task`)
+  Collegato a nas-control N8.1 e N8.2: compose, `Caddyfile` e `app.yaml` per identity-service e console.
+  Accettazione: deploy dal pannello di nas-control riuscito.
+- **E12.4 – Flusso di aggiornamento** (`type:task`)
+  La release (E6.3) pubblica le immagini su GHCR; Renovate (nas-control N3.5) o una PR manuale aggiorna il tag nel catalogo.
+  Accettazione: una nuova versione arriva sul NAS senza accessi manuali al server, salvo il click di deploy.
+- **E12.5 – Demo pubblica** (`type:task`)
+  Collegato a nas-control N8.3: le app scelte per la demo raggiungibili da internet tramite sidecar Tailscale Funnel; con il dominio proprio, Cloudflare Tunnel.
+  Accettazione: demo raggiungibile da internet; pannello, admin Keycloak e servizi di casa non raggiungibili.

@@ -54,6 +54,7 @@ Le librerie di identità (`common-identity-*`) sono ancora in sviluppo: non tutt
 ## 7. Git
 
 - Non fare commit, push, merge o tag senza approvazione esplicita.
+- Formato dei commit: `[#<issue>] Short descriptive message` (es. `[#58] Plan deployment on home NAS`), con il numero della issue GitHub del task. Il placeholder `TASK` delle regole globali qui diventa `#<issue>`. Niente `Closes`/`Fixes` nei commit: la issue si chiude con la PR.
 - Non fare `git add .` o `git add -A`: aggiungi solo i file del task.
 - Non committare `.env`, segreti o credenziali.
 
