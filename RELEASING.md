@@ -17,7 +17,7 @@ Scegliere una versione nuova per ogni release. Per esempio, se 1.1.0 e' gia' sta
 
 Il primo script aggiorna parent, moduli e dipendenze interne, revision e platform.version del servizio Identity. Non cambia le versioni delle dipendenze esterne ne' la versione propria del servizio. Controllare il diff e conservare le modifiche nel controllo versione insieme ai sorgenti del rilascio.
 
-`verify` compila ed esegue i test senza pubblicare. `deploy` esegue nuovamente la build completa e pubblica alla fine. Senza argomenti, `mvn-deploy.cmd` mantiene il comportamento precedente ed esegue `deploy`. JAVA_HOME e MAVEN_SETTINGS_FILE possono essere impostati dall'ambiente; altrimenti usa i percorsi locali gia' previsti dal progetto. Il codice di uscita Maven viene propagato al chiamante.
+`verify` compila ed esegue i test senza pubblicare. `deploy` esegue nuovamente la build completa e pubblica alla fine. Senza argomenti, `mvn-deploy.cmd` mantiene il comportamento precedente ed esegue `deploy`. JAVA_HOME e MAVEN_SETTINGS_FILE possono essere impostati dall'ambiente. Senza JAVA_HOME lo script usa il JDK 25 installato piu' di recente in `%USERPROFILE%\.jdks` (ignora le cartelle `.intellij`) e si ferma con un errore se non ne trova; senza MAVEN_SETTINGS_FILE usa `%USERPROFILE%\.m2\settings-tonino.xml`. Il codice di uscita Maven viene propagato al chiamante.
 
 Se la release remota e' incompleta, la strategia ordinaria e' una nuova versione per tutto il reactor. Non rilanciare indiscriminatamente la stessa release e non usare -rf come rollback: gli artefatti gia' caricati rimangono sul server. La cancellazione di versioni remote richiede una scelta esplicita e non viene automatizzata da questi script.
 
