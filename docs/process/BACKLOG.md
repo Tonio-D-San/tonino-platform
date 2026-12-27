@@ -108,6 +108,9 @@ Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 - **E6.2 – Pubblicazione SNAPSHOT su merge in main** (`type:task`): deploy su GitHub Packages con `GITHUB_TOKEN`.
 - **E6.3 – Release da tag** (`type:task`): un tag `vX.Y.Z` pubblica la release e crea la GitHub Release.
 - **E6.4 – Branch protection su main e develop** (`type:task`): check obbligatori, niente push diretti.
+- **E6.5 – Controllo del collegamento PR → issue** (`type:task`)
+  Un workflow su `pull_request` (eventi `opened`, `edited`, `synchronize`) fallisce se il testo della PR non contiene `Closes #<numero>`. Nato dalla PR #7, rimasta con `Closes #` senza numero e quindi non collegata alla #5.
+  Accettazione: una PR senza `Closes #<numero>` ha il check rosso; con il numero è verde. Il check è tra quelli obbligatori di E6.4.
 
 ### E7 – Test di integrazione
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
