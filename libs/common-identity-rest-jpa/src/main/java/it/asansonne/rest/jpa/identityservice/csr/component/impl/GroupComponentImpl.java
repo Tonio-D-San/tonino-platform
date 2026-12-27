@@ -1,12 +1,16 @@
 package it.asansonne.rest.jpa.identityservice.csr.component.impl;
 
 import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.GROUP_DATA_INTEGRITY;
+import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.GROUP_NOT_EMPTY;
 import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.GROUP_ROLE_DUPLICATE;
+import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.KEYCLOAK_DELETE_GROUP_ERROR;
 
+import it.asansonne.common.core.exception.custom.ConflictException;
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
+import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
@@ -25,6 +29,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The type Group component.
@@ -38,12 +43,22 @@ public class GroupComponentImpl implements GroupComponent {
   private final GroupMapper mapper;
   private final KcComponent kcComponent;
 
+  /**
+   * Deletes an empty group: database first, Keycloak last, in one database transaction.
+   * If Keycloak fails, the exception rolls back the database deletion.
+   */
   @Override
+  @Transactional
   public Boolean deleteByUuid(Principal principal, UUID uuid) {
-    if (Boolean.TRUE.equals(kcComponent.deleteKcGroup(uuid))) {
-      return service.deleteByUuid(principal, this.service.findByUuid(principal, uuid));
+    GroupModel model = service.findByUuid(principal, uuid);
+    if (service.hasUsers(model)) {
+      throw new ConflictException(GROUP_NOT_EMPTY.getCode(), model.getRole());
     }
-    return false;
+    service.deleteByUuid(principal, model);
+    if (!Boolean.TRUE.equals(kcComponent.deleteKcGroup(uuid))) {
+      throw new KeycloakCallException(KEYCLOAK_DELETE_GROUP_ERROR.getCode(), uuid);
+    }
+    return true;
   }
 
   @Override
