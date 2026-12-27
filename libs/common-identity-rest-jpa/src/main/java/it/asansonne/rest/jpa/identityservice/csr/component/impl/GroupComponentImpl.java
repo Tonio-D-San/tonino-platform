@@ -106,10 +106,28 @@ public class GroupComponentImpl implements GroupComponent {
           .uuid(groupUuid)
           .build())
       );
-    } catch (DataIntegrityViolationException e) {
-      kcComponent.deleteKcGroup(groupUuid);
+    } catch (RuntimeException e) {
       log.error("Errore durante la creazione del gruppo {}", groupName, e);
-      throw new DataIntegrityException(resolveGroupIntegrityError(e), groupName);
+      RuntimeException error = e instanceof DataIntegrityViolationException integrityError
+          ? new DataIntegrityException(resolveGroupIntegrityError(integrityError), groupName)
+          : e;
+      removeKeycloakGroup(groupUuid, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Compensates a failed creation by removing the group just created on Keycloak.
+   * If the removal fails too, the group stays orphaned on Keycloak: it is logged and
+   * attached to the original error, which is the one rethrown.
+   */
+  private void removeKeycloakGroup(UUID groupUuid, RuntimeException originalError) {
+    try {
+      kcComponent.deleteKcGroup(groupUuid);
+    } catch (RuntimeException compensationError) {
+      log.error("Gruppo {} rimasto orfano su Keycloak: rimozione non riuscita", groupUuid,
+          compensationError);
+      originalError.addSuppressed(compensationError);
     }
   }
 
