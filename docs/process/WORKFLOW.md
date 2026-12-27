@@ -57,7 +57,7 @@ task/14          ●─●
   - **task → epica**: chiudi a mano la issue del task subito dopo il merge, oppure riporta un `Closes #…` per ogni task nella PR epica → `develop`;
   - **hotfix → `main`**: chiudi a mano la issue dopo il merge su `main`.
 - Merge con **merge commit**, niente squash. Niente rebase né force push su branch condivisi.
-- Commit nel formato `[TASK] Short descriptive message`, piccoli e atomici.
+- Commit nel formato `[#<issue>] Short descriptive message` (es. `[#58] Plan deployment on home NAS`), piccoli e atomici. Il `#` collega il commit alla issue; niente `Closes`/`Fixes` nei commit, la issue si chiude con la PR.
 - `git pull` (merge) prima di ogni commit e di ogni push.
 - Commit, push, merge e tag solo con approvazione esplicita.
 
