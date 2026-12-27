@@ -15,6 +15,7 @@ import it.asansonne.common.core.exception.custom.ConflictException;
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.core.exception.custom.NotFoundException;
 import it.asansonne.common.identity.dto.request.CreateGroup;
+import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
@@ -31,6 +32,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 class GroupComponentImplTest {
@@ -67,6 +70,29 @@ class GroupComponentImplTest {
       assertThat(group.description()).isEqualTo("Vecchia");
     }
 
+    @Test
+    void updateOfMissingGroupFailsWithNotFound() {
+      var uuid = UUID.randomUUID();
+      when(service.findByUuid(null, uuid))
+          .thenThrow(new NotFoundException(ErrorMessage.GROUP_NOT_FOUND.getCode()));
+
+      assertThatThrownBy(() -> component.updateByUuid(null, uuid, UpdateGroup.builder().build()))
+          .isInstanceOf(NotFoundException.class);
+      verify(service, never()).update(any(), any());
+    }
+
+    @Test
+    void updateOnlyTouchesTheDatabase() {
+      // La sincronizzazione della descrizione su Keycloak arriva con E1.4.
+      var uuid = UUID.randomUUID();
+      when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
+      when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+
+      component.updateByUuid(null, uuid, UpdateGroup.builder().description("Nuova").build());
+
+      verify(kcComponent, never()).deleteKcGroup(any());
+      verify(kcComponent, never()).createKcGroup(any());
+    }
   }
 
   @Nested
@@ -206,6 +232,44 @@ class GroupComponentImplTest {
       assertThatThrownBy(() -> component.create(null, CreateGroup.builder().role("editor").build()))
           .isSameAs(databaseDown)
           .satisfies(error -> assertThat(error.getSuppressed()).containsExactly(keycloakDown));
+    }
+  }
+
+  @Nested
+  class Read {
+
+    @Test
+    void findsGroupByUuid() {
+      var uuid = UUID.randomUUID();
+      when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "viewer", "Lettori"));
+
+      assertThat(component.findByUuid(null, uuid).role()).isEqualTo("viewer");
+    }
+
+    @Test
+    void findsGroupsByActiveFlag() {
+      var pageable = PageRequest.of(0, 10);
+      var page = new PageImpl<>(
+          List.of(groupModel(UUID.randomUUID(), "admin", "Amministratori")), pageable, 1);
+      when(service.findByIsActive(null, true, pageable)).thenReturn(page);
+
+      var result = component.findByIsActive(null, pageable, true);
+
+      assertThat(result.getContent()).extracting("role").containsExactly("admin");
+      assertThat(result.getTotalElements()).isEqualTo(1);
+    }
+
+    @Test
+    void searchesGroupsWithTheGivenFilter() {
+      var pageable = PageRequest.of(0, 10);
+      var filter = FilterGroup.builder().role("adm").build();
+      var page = new PageImpl<>(
+          List.of(groupModel(UUID.randomUUID(), "admin", "Amministratori")), pageable, 1);
+      when(service.findAll(null, filter, pageable)).thenReturn(page);
+
+      var result = component.findAll(null, filter, pageable);
+
+      assertThat(result.getContent()).extracting("role").containsExactly("admin");
     }
   }
 
