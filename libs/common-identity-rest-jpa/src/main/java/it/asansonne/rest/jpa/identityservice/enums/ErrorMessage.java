@@ -13,6 +13,9 @@ public enum ErrorMessage {
   USER_NOT_FOUND("error.identity.user.not.found"),
   GROUP_NOT_FOUND("error.identity.group.not.found"),
 
+  // Conflict
+  GROUP_NOT_EMPTY("error.identity.group.not.empty"),
+
   // Duplicate
   EMAIL_DUPLICATE("error.identity.email.duplicate"),
   FISCAL_CODE_DUPLICATE("error.identity.fiscalcode.duplicate"),
@@ -22,7 +25,8 @@ public enum ErrorMessage {
   GROUP_DATA_INTEGRITY("error.identity.group.data.integrity"),
 
   // Keycloak
-  KEYCLOAK_DELETE_USER_ERROR("error.identity.keycloak.delete.user");
+  KEYCLOAK_DELETE_USER_ERROR("error.identity.keycloak.delete.user"),
+  KEYCLOAK_DELETE_GROUP_ERROR("error.identity.keycloak.delete.group");
 
   private final String code;
 

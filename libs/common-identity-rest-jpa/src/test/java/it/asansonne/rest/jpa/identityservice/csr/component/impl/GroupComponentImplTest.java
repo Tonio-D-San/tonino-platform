@@ -1,19 +1,27 @@
 package it.asansonne.rest.jpa.identityservice.csr.component.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import it.asansonne.common.core.exception.custom.ConflictException;
+import it.asansonne.common.core.exception.custom.NotFoundException;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.keycloak.component.KcComponent;
+import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import it.asansonne.rest.jpa.identityservice.csr.service.GroupService;
+import it.asansonne.rest.jpa.identityservice.enums.ErrorMessage;
 import it.asansonne.rest.jpa.identityservice.mapper.GroupMapper;
 import it.asansonne.rest.jpa.identityservice.model.GroupModel;
 import java.util.UUID;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.annotation.Transactional;
 
 class GroupComponentImplTest {
   private final GroupService service = mock(GroupService.class);
@@ -21,50 +29,113 @@ class GroupComponentImplTest {
   private final GroupComponentImpl component =
       new GroupComponentImpl(service, new GroupMapper(), kcComponent);
 
-  @Test
-  void updatesGroupDescriptionKeepingExistingGroup() {
-    var uuid = UUID.randomUUID();
-    when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
-    when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+  @Nested
+  class Update {
 
-    var group = component.updateByUuid(null, uuid, UpdateGroup.builder()
-        .description("Nuova descrizione").build());
+    @Test
+    void updatesGroupDescriptionKeepingExistingGroup() {
+      var uuid = UUID.randomUUID();
+      when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
+      when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
 
-    assertThat(group.uuid()).isEqualTo(uuid);
-    assertThat(group.role()).isEqualTo("admin");
-    assertThat(group.description()).isEqualTo("Nuova descrizione");
+      var group = component.updateByUuid(null, uuid, UpdateGroup.builder()
+          .description("Nuova descrizione").build());
+
+      assertThat(group.uuid()).isEqualTo(uuid);
+      assertThat(group.role()).isEqualTo("admin");
+      assertThat(group.description()).isEqualTo("Nuova descrizione");
+    }
+
+    @Test
+    void updateWithoutDescriptionKeepsCurrentDescription() {
+      var uuid = UUID.randomUUID();
+      when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
+      when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+
+      var group = component.updateByUuid(null, uuid, UpdateGroup.builder().build());
+
+      assertThat(group.description()).isEqualTo("Vecchia");
+    }
+
   }
 
-  @Test
-  void updateWithoutDescriptionKeepsCurrentDescription() {
-    var uuid = UUID.randomUUID();
-    when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
-    when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+  @Nested
+  class Delete {
 
-    var group = component.updateByUuid(null, uuid, UpdateGroup.builder().build());
+    @Test
+    void deletesEmptyGroupFromDatabaseBeforeKeycloak() {
+      var uuid = UUID.randomUUID();
+      var model = groupModel(uuid, "admin", "Amministratori");
+      when(service.findByUuid(null, uuid)).thenReturn(model);
+      when(service.hasUsers(model)).thenReturn(false);
+      when(service.deleteByUuid(null, model)).thenReturn(true);
+      when(kcComponent.deleteKcGroup(uuid)).thenReturn(true);
 
-    assertThat(group.description()).isEqualTo("Vecchia");
-  }
+      assertThat(component.deleteByUuid(null, uuid)).isTrue();
 
-  @Test
-  void deletesGroupFromServiceWhenKeycloakDeletionSucceeds() {
-    var uuid = UUID.randomUUID();
-    var model = groupModel(uuid, "admin", "Amministratori");
-    when(kcComponent.deleteKcGroup(uuid)).thenReturn(true);
-    when(service.findByUuid(null, uuid)).thenReturn(model);
-    when(service.deleteByUuid(null, model)).thenReturn(true);
+      var order = inOrder(service, kcComponent);
+      order.verify(service).findByUuid(null, uuid);
+      order.verify(service).deleteByUuid(null, model);
+      order.verify(kcComponent).deleteKcGroup(uuid);
+    }
 
-    assertThat(component.deleteByUuid(null, uuid)).isTrue();
-    verify(service).deleteByUuid(null, model);
-  }
+    @Test
+    void missingGroupFailsWithNotFoundWithoutTouchingKeycloak() {
+      var uuid = UUID.randomUUID();
+      when(service.findByUuid(null, uuid))
+          .thenThrow(new NotFoundException(ErrorMessage.GROUP_NOT_FOUND.getCode()));
 
-  @Test
-  void doesNotDeleteFromServiceWhenKeycloakDeletionFails() {
-    var uuid = UUID.randomUUID();
-    when(kcComponent.deleteKcGroup(uuid)).thenReturn(false);
+      assertThatThrownBy(() -> component.deleteByUuid(null, uuid))
+          .isInstanceOf(NotFoundException.class);
+      verify(kcComponent, never()).deleteKcGroup(any());
+    }
 
-    assertThat(component.deleteByUuid(null, uuid)).isFalse();
-    verify(service, never()).deleteByUuid(any(), any());
+    @Test
+    void groupWithUsersIsNotDeleted() {
+      var uuid = UUID.randomUUID();
+      var model = groupModel(uuid, "admin", "Amministratori");
+      when(service.findByUuid(null, uuid)).thenReturn(model);
+      when(service.hasUsers(model)).thenReturn(true);
+
+      assertThatThrownBy(() -> component.deleteByUuid(null, uuid))
+          .isInstanceOf(ConflictException.class)
+          .hasMessage(ErrorMessage.GROUP_NOT_EMPTY.getCode());
+      verify(service, never()).deleteByUuid(any(), any());
+      verify(kcComponent, never()).deleteKcGroup(any());
+    }
+
+    @Test
+    void keycloakFailurePropagatesSoTheDatabaseDeletionRollsBack() {
+      var uuid = UUID.randomUUID();
+      var model = groupModel(uuid, "admin", "Amministratori");
+      var keycloakError = new KeycloakCallException("error.keycloak.call");
+      when(service.findByUuid(null, uuid)).thenReturn(model);
+      when(service.deleteByUuid(null, model)).thenReturn(true);
+      when(kcComponent.deleteKcGroup(uuid)).thenThrow(keycloakError);
+
+      assertThatThrownBy(() -> component.deleteByUuid(null, uuid)).isSameAs(keycloakError);
+    }
+
+    @Test
+    void keycloakRefusingTheDeletionFailsSoTheDatabaseDeletionRollsBack() {
+      var uuid = UUID.randomUUID();
+      var model = groupModel(uuid, "admin", "Amministratori");
+      when(service.findByUuid(null, uuid)).thenReturn(model);
+      when(service.deleteByUuid(null, model)).thenReturn(true);
+      when(kcComponent.deleteKcGroup(uuid)).thenReturn(false);
+
+      assertThatThrownBy(() -> component.deleteByUuid(null, uuid))
+          .isInstanceOf(KeycloakCallException.class)
+          .hasMessage(ErrorMessage.KEYCLOAK_DELETE_GROUP_ERROR.getCode());
+    }
+
+    @Test
+    void deleteRunsInADatabaseTransaction() throws NoSuchMethodException {
+      var method = GroupComponentImpl.class
+          .getMethod("deleteByUuid", java.security.Principal.class, UUID.class);
+
+      assertThat(method.getAnnotation(Transactional.class)).isNotNull();
+    }
   }
 
   private GroupModel groupModel(UUID uuid, String role, String description) {
