@@ -33,5 +33,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-persistence</artifactId>
         </dependency>
+
+        <!-- ===== DA QUI: dipendenze aggiunte per E13.3 (sincronizzazione con Keycloak) ===== -->
+        <!-- KcComponent: creazione, modifica e cancellazione di utenti e gruppi su Keycloak -->
+        <dependency>
+            <groupId>it.asansonne</groupId>
+            <artifactId>common-keycloak</artifactId>
+        </dependency>
     </dependencies>
 </project>

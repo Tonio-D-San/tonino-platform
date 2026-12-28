@@ -1,12 +1,5 @@
 package it.asansonne.common.graphql.jpa.kc.csr.component.impl;
 
-import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.DATA_INTEGRITY;
-import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.GROUP_NOT_EMPTY;
-import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.GROUP_ROLE_DUPLICATE;
-import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.KEYCLOAK_DELETE_GROUP_ERROR;
-
-import it.asansonne.common.core.exception.custom.ConflictException;
-import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.graphql.dto.page.OutputPage;
 import it.asansonne.common.graphql.jpa.kc.csr.component.GroupComponent;
 import it.asansonne.common.graphql.jpa.kc.mapper.GroupMapper;
@@ -14,92 +7,32 @@ import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.identity.dto.response.Group;
-import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.component.GroupManager;
 import it.asansonne.common.identity.jpa.service.GroupService;
-import it.asansonne.common.keycloak.component.KcComponent;
-import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
-import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
-import it.asansonne.common.keycloak.dto.output.KcGroup;
-import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import java.security.Principal;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The type Group component.
+ * GraphQL side of groups: reads through the service, changes through the manager, which keeps
+ * the database and Keycloak in step.
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class GroupComponentImpl implements GroupComponent {
-
   private final GroupMapper mapper;
   private final GroupService service;
-  private final KcComponent kcComponent;
+  private final GroupManager manager;
 
   @Override
   public Group findByRole(String name) {
     log.debug("Searching for group with role {}", name);
     return mapper.toDto(service.findByRole(null, name));
-  }
-
-  /**
-   * Creates the group on Keycloak first (it assigns the uuid), then saves it in the database.
-   * If the database fails, the Keycloak group is removed and the error rethrown.
-   */
-  @Override
-  public Group create(Principal principal, CreateGroup input) {
-    KcGroup kcGroup = kcComponent.createKcGroup(CreateKcGroup.builder()
-        .name(input.role())
-        .parentId(input.parentId())
-        .attributes(Map.of(
-            KcGroup.DESCRIPTION,
-            List.of(input.description() == null ? "" : input.description())
-        )).build()
-    );
-    UUID groupUuid = kcGroup.id();
-    String groupName = kcGroup.name();
-    try {
-      return mapper.toDto(service.create(principal, GroupModel.builder()
-          .role(groupName)
-          .path(kcGroup.path())
-          .description(kcGroup.getDescription())
-          .uuid(groupUuid)
-          .build())
-      );
-    } catch (RuntimeException e) {
-      log.error("Errore durante la creazione del gruppo {}", groupName, e);
-      RuntimeException error = e instanceof DataIntegrityViolationException integrityError
-          ? new DataIntegrityException(resolveGroupIntegrityError(integrityError), groupName)
-          : e;
-      removeKeycloakGroup(groupUuid, error);
-      throw error;
-    }
-  }
-
-  /**
-   * Deletes an empty group: database first, Keycloak last, in one database transaction.
-   * If Keycloak fails, the exception rolls back the database deletion.
-   */
-  @Override
-  @Transactional
-  public Boolean deleteByUuid(Principal principal, UUID uuid) {
-    GroupModel model = service.findByUuid(principal, uuid);
-    if (service.hasUsers(model)) {
-      throw new ConflictException(GROUP_NOT_EMPTY.getCode(), model.getRole());
-    }
-    service.deleteByUuid(principal, model);
-    if (!Boolean.TRUE.equals(kcComponent.deleteKcGroup(uuid))) {
-      throw new KeycloakCallException(KEYCLOAK_DELETE_GROUP_ERROR.getCode(), uuid);
-    }
-    return true;
   }
 
   @Override
@@ -118,45 +51,22 @@ public class GroupComponentImpl implements GroupComponent {
     return mapper.toPage(service.findAll(principal, filter, pageable));
   }
 
+  @Override
+  public Group create(Principal principal, CreateGroup input) {
+    return mapper.toDto(manager.create(principal, input));
+  }
+
   /**
-   * Updates the group description: database first, Keycloak last, in one database
-   * transaction. If Keycloak fails, the exception rolls back the database update.
+   * Maps the updated group inside the transaction, so its users can still be loaded.
    */
   @Override
   @Transactional
   public Group updateByUuid(Principal principal, UUID uuid, UpdateGroup input) {
-    GroupModel model = service.findByUuid(principal, uuid);
-    if (input.description() == null) {
-      return mapper.toDto(service.update(principal, model));
-    }
-    model.setDescription(input.description());
-    Group group = mapper.toDto(service.update(principal, model));
-    kcComponent.updateKcGroup(uuid, UpdateKcGroup.builder()
-        .attributes(Map.of(KcGroup.DESCRIPTION, List.of(input.description())))
-        .build());
-    return group;
+    return mapper.toDto(manager.updateByUuid(principal, uuid, input));
   }
 
-  /**
-   * Compensates a failed creation by removing the group just created on Keycloak.
-   * If the removal fails too, the group stays orphaned on Keycloak: it is logged and
-   * attached to the original error, which is the one rethrown.
-   */
-  private void removeKeycloakGroup(UUID groupUuid, RuntimeException originalError) {
-    try {
-      kcComponent.deleteKcGroup(groupUuid);
-    } catch (RuntimeException compensationError) {
-      log.error("Gruppo {} rimasto orfano su Keycloak: rimozione non riuscita", groupUuid,
-          compensationError);
-      originalError.addSuppressed(compensationError);
-    }
-  }
-
-  private String resolveGroupIntegrityError(DataIntegrityViolationException exception) {
-    String message = exception.getMostSpecificCause().getMessage();
-    if (message != null && message.contains("role")) {
-      return GROUP_ROLE_DUPLICATE.getCode();
-    }
-    return DATA_INTEGRITY.getCode();
+  @Override
+  public Boolean deleteByUuid(Principal principal, UUID uuid) {
+    return manager.deleteByUuid(principal, uuid);
   }
 }

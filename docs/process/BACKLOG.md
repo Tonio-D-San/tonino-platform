@@ -210,8 +210,8 @@ Decisione: [`docs/decisions/0001-common-identity-jpa.md`](../decisions/0001-comm
   Create con compensazione, update e delete (DB poi Keycloak in transazione) di utenti e gruppi, su model; i component di protocollo chiamano il dominio e fanno solo il mapping nei DTO e nelle pagine.
   Accettazione: una sola copia della sincronizzazione e dei suoi test; i test dei component di protocollo coprono il mapping.
 - **E13.4 – Codici d'errore unici `error.identity.*`** (`type:task`)
-  `ErrorMessage` del dominio in `common-identity-jpa`; i codici `error.adms.*` di graphql-jpa diventano `error.identity.*`.
-  Accettazione: lo stesso caso ha lo stesso codice in REST e GraphQL; cambio di contratto indicato nella PR.
+  I codici del dominio (not found, integrità, Keycloak) sono già in `common-identity-jpa` con prefisso `error.identity.*`: spostati con i service (E13.2) e con la sincronizzazione (E13.3). Resta da togliere dagli `ErrorMessage` delle librerie i codici non usati (`error.adms.*` di graphql-jpa, `FISCAL_CODE_DUPLICATE` di rest-jpa) e riepilogare il cambio di contratto.
+  Accettazione: lo stesso caso ha lo stesso codice in REST e GraphQL; nessun codice inutilizzato nelle librerie; cambio di contratto riepilogato nella PR.
 - **E13.5 – Documentazione dei moduli identity** (`type:task`)
   README di `common-identity-jpa` e delle due librerie, tabella del `README.md` di root e di `.claude/CLAUDE.md`.
   Accettazione: chi legge sa quale dipendenza usare e cosa contiene ogni modulo.
