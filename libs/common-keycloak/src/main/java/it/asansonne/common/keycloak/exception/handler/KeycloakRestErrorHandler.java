@@ -16,8 +16,9 @@ public class KeycloakRestErrorHandler implements RestErrorHandler {
   public RuntimeException handle(String url, RestClientException exception) {
     if (exception instanceof HttpStatusCodeException ex) {
       HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
-      return new KeycloakCallException(
+      return KeycloakCallException.withStatus(
           KEYCLOAK_CALL_ERROR.getCode(),
+          status,
           url,
           status,
           ex.getResponseBodyAsString()

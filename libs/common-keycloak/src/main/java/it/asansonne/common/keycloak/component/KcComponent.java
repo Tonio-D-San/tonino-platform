@@ -2,6 +2,7 @@ package it.asansonne.common.keycloak.component;
 
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.CreateKcUser;
+import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.dto.output.KcUser;
@@ -71,6 +72,16 @@ public interface KcComponent {
    * @return the update business user
    */
   KcUser updateKcUser(UUID uuid, UpdateKcUser user);
+
+  /**
+   * Updates a group on Keycloak. The given attributes are merged into the existing ones;
+   * the name changes only when given.
+   *
+   * @param uuid  the group uuid
+   * @param group the group changes
+   * @return the updated group
+   */
+  KcGroup updateKcGroup(UUID uuid, UpdateKcGroup group);
 
   /**
    * Delete business user.
