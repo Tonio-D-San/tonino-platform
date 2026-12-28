@@ -11,6 +11,7 @@ Le librerie di identità coprono la gestione di utenti e gruppi e sono testate.
 Criteri di uscita:
 - CRUD utenti e gruppi completo in `common-identity-rest-jpa` e `common-identity-graphql-jpa`, con sincronizzazione Keycloak.
 - `common-identity-graphql-jpa` ha un'autoconfigurazione come `common-identity-rest-jpa`.
+- Il dominio comune di utenti e gruppi è in `common-identity-jpa`; REST e GraphQL sono adattatori del protocollo (decisione `docs/decisions/0001-common-identity-jpa.md`).
 - Test unitari su componenti, servizi e mapper di tutte le `libs/*`.
 - `mvn clean verify` verde sull'intero reactor.
 
