@@ -104,12 +104,13 @@ Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
 - **E3.5 – Errori Keycloak in GraphQL senza URL e risposta interni** (`type:task`)
   Le `extensions` degli errori riportano gli argomenti di `KeycloakCallException`: URL di amministrazione e corpo della risposta di Keycloak. Accettazione: nessun dettaglio interno nella risposta, con test.
 
-### E4 – Test delle librerie di base
+### E4 – Test delle librerie di base (#19)
 Label: `type:epic` · Milestone: 1.3.0
 
-- **E4.1 – Test di common-keycloak** (`type:task`, `area:common-keycloak`): `KcServiceImpl`, `KcComponentImpl`, `KeycloakRestErrorHandler`, `RestCall`.
-- **E4.2 – Test di common-rest e common-graphql** (`type:task`): controller generici ed exception handler.
-- **E4.3 – Test di common-core e common-jpa** (`type:task`).
+- **E4.1 – Test di common-keycloak** (#20, `type:task`, `area:common-keycloak`): `KcServiceImpl`, `KcComponentImpl`, `KeycloakRestErrorHandler`, `RestCall`.
+- **E4.2 – Test di common-rest e common-graphql** (#21, `type:task`): controller generici ed exception handler, compreso `ForbiddenException` → 403.
+- **E4.3 – Test di common-core e common-jpa** (#22, `type:task`).
+- **E4.4 – Test dell'autoconfigurazione di common-identity-rest-jpa** (#102, `type:task`, `area:common-identity`).
 
 ### E5 – Release 1.3.0
 Label: `type:epic`, `area:process` · Milestone: 1.3.0
