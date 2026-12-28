@@ -1,0 +1,98 @@
+"""
+Pagina di gruppi.
+"""
+type GroupPage implements Page {
+    """
+    Gruppi della pagina corrente.
+    """
+    content: [Group!]!
+
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+}
+
+"""
+Dati per creare un gruppo. Il gruppo nasce su Keycloak, che assegna uuid e path.
+"""
+input CreateGroupInput {
+    """
+    Ruolo del gruppo. Deve essere univoco.
+    """
+    role: String!
+
+    """
+    Gruppo padre su Keycloak, per creare un sottogruppo.
+    """
+    parentId: ID
+
+    """
+    Descrizione testuale del gruppo.
+    """
+    description: String
+}
+
+"""
+Dati modificabili di un gruppo. Solo i campi valorizzati vengono aggiornati.
+"""
+input UpdateGroupInput {
+    """
+    Nuova descrizione, aggiornata anche su Keycloak.
+    """
+    description: String
+}
+
+"""
+Filtri opzionali per la ricerca dei gruppi. I filtri testuali richiedono almeno 3 caratteri.
+"""
+input FilterGroupInput {
+    uuid: String
+    isActive: Boolean
+    role: String
+    path: String
+    description: String
+}
+
+type Query {
+    """
+    Gruppo con l'uuid indicato. Errore NOT_FOUND se non esiste.
+    """
+    groupByUuid(uuid: ID!): Group
+
+    """
+    Gruppo con il ruolo indicato. Errore NOT_FOUND se non esiste.
+    """
+    groupByRole(role: String!): Group
+
+    """
+    Ricerca paginata dei gruppi, ordinata per `updatedAt`.
+    Default: page 0, size 20, direction ASC.
+    """
+    groups(filter: FilterGroupInput, page: Int, size: Int, direction: String): GroupPage!
+
+    """
+    Gruppi attivi o non attivi, paginati e ordinati per `updatedAt`.
+    Default: page 0, size 20, direction ASC.
+    """
+    groupsByIsActive(isActive: Boolean!, page: Int, size: Int, direction: String): GroupPage!
+}
+
+type Mutation {
+    """
+    Crea il gruppo su Keycloak e poi nel database.
+    Errore BAD_REQUEST se il ruolo esiste già.
+    """
+    createGroup(input: CreateGroupInput!): Group!
+
+    """
+    Aggiorna il gruppo nel database e la descrizione su Keycloak.
+    """
+    updateGroup(uuid: ID!, input: UpdateGroupInput!): Group!
+
+    """
+    Cancella il gruppo solo se `delete` è true (conferma esplicita) e se il gruppo non ha utenti:
+    altrimenti errore BAD_REQUEST. Restituisce false se la cancellazione non è confermata.
+    """
+    deleteGroup(uuid: ID!, delete: Boolean!): Boolean!
+}

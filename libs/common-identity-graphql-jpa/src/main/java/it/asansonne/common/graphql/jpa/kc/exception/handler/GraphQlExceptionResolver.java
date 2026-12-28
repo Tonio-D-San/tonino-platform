@@ -111,6 +111,7 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
       ErrorType errorType
   ) {
     return GraphqlErrorBuilder.newError(env)
+        .message(errorCode)
         .extensions(Map.of(
             "path", errorCode,
             "code", args,
