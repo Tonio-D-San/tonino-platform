@@ -39,6 +39,7 @@ public class GroupServiceImpl implements GroupService {
   public Boolean deleteByUuid(Principal principal, GroupModel model) {
     if (repository.existsByUuid(model.getUuid())) {
       repository.delete(model);
+      repository.flush();
       return true;
     }
     throw new NotFoundException(GROUP_NOT_FOUND.getCode());
@@ -58,6 +59,11 @@ public class GroupServiceImpl implements GroupService {
   @Override
   public Page<GroupModel> findAll(Principal principal, FilterGroup filter, Pageable pageable) {
     return repository.findAll(s.withFilter(filter), pageable);
+  }
+
+  @Override
+  public boolean hasUsers(GroupModel model) {
+    return repository.existsByUuidAndUsersIsNotEmpty(model.getUuid());
   }
 
   @Override

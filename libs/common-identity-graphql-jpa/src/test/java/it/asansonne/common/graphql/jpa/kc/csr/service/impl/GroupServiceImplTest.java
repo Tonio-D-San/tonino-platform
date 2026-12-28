@@ -127,6 +127,17 @@ class GroupServiceImplTest {
   }
 
   @Test
+  void deletesExistingGroupAndFlushesSoConstraintErrorsSurfaceBeforeKeycloak() {
+    var uuid = UUID.randomUUID();
+    var group = GroupModel.builder().uuid(uuid).role("admin").build();
+    when(repository.existsByUuid(uuid)).thenReturn(true);
+
+    assertThat(service.deleteByUuid(null, group)).isTrue();
+    verify(repository).delete(group);
+    verify(repository).flush();
+  }
+
+  @Test
   void deleteOfMissingGroupReportsGroupNotFound() {
     var uuid = UUID.randomUUID();
     var group = GroupModel.builder().uuid(uuid).role("admin").build();
@@ -136,5 +147,23 @@ class GroupServiceImplTest {
         .isInstanceOf(NotFoundException.class)
         .hasMessage(ErrorMessage.GROUP_NOT_FOUND.getCode());
     verify(repository, never()).delete(group);
+  }
+
+  @Test
+  void tellsWhetherTheGroupHasUsers() {
+    var uuid = UUID.randomUUID();
+    var group = GroupModel.builder().uuid(uuid).role("admin").build();
+    when(repository.existsByUuidAndUsersIsNotEmpty(uuid)).thenReturn(true);
+
+    assertThat(service.hasUsers(group)).isTrue();
+  }
+
+  @Test
+  void tellsWhenTheGroupIsEmpty() {
+    var uuid = UUID.randomUUID();
+    var group = GroupModel.builder().uuid(uuid).role("admin").build();
+    when(repository.existsByUuidAndUsersIsNotEmpty(uuid)).thenReturn(false);
+
+    assertThat(service.hasUsers(group)).isFalse();
   }
 }
