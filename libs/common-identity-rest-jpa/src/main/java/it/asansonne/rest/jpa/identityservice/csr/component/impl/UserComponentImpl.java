@@ -8,6 +8,7 @@ import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.USER_PHON
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcUser;
+import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
 import it.asansonne.common.keycloak.dto.output.KcUser;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import it.asansonne.common.identity.dto.request.CreateUser;
@@ -21,6 +22,7 @@ import it.asansonne.rest.jpa.identityservice.mapper.UserMapper;
 import it.asansonne.rest.jpa.identityservice.model.GroupModel;
 import it.asansonne.rest.jpa.identityservice.model.UserModel;
 import java.security.Principal;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +30,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The type Business user component.
@@ -76,6 +79,10 @@ public class UserComponentImpl implements UserComponent {
     return mapper.toDto(service.findAll(principal, filter, pageable));
   }
 
+  /**
+   * Creates the user on Keycloak, in the group of the requested role, then in the database.
+   * Any database error removes the user just created on Keycloak.
+   */
   @Override
   public User create(Principal principal, CreateUser request) {
     GroupModel group = groupService.findByRole(principal, request.role());
@@ -97,28 +104,81 @@ public class UserComponentImpl implements UserComponent {
           .group(group)
           .uuid(userUuid)
           .build()));
-    } catch (DataIntegrityViolationException e) {
-      kcComponent.deleteKcUser(userUuid);
+    } catch (RuntimeException e) {
       log.error("Errore durante la creazione dell'utente {}", userEmail, e);
-      throw new DataIntegrityException(resolveUserIntegrityError(e), userEmail);
+      RuntimeException error = toUserError(e, userEmail);
+      removeKeycloakUser(userUuid, error);
+      throw error;
     }
   }
 
+  /**
+   * Updates email and phone number of an existing user: database first, Keycloak last, in
+   * one database transaction. Keycloak is called only when the email changes, since it does
+   * not hold the phone number; if it fails, the exception rolls back the database update.
+   */
   @Override
+  @Transactional
   public User updateByUuid(Principal principal, UUID uuid, UpdateUser update) {
-    return mapper.toDto(service.update(principal, mapper.updateToModel(update)));
+    UserModel model = this.findModelByUuid(principal, uuid);
+    boolean emailChanged = update.email() != null
+        && !Objects.equals(update.email(), model.getEmail());
+    if (update.email() != null) {
+      model.setEmail(update.email());
+    }
+    if (update.phoneNumber() != null) {
+      model.setPhoneNumber(update.phoneNumber());
+    }
+    User user;
+    try {
+      user = mapper.toDto(service.update(principal, model));
+    } catch (DataIntegrityViolationException e) {
+      throw toUserError(e, model.getEmail());
+    }
+    if (emailChanged) {
+      kcComponent.updateKcUser(uuid, UpdateKcUser.builder().email(update.email()).build());
+    }
+    return user;
   }
 
+  /**
+   * Deletes the user: database first, Keycloak last, in one database transaction.
+   * If Keycloak fails, the exception rolls back the database deletion.
+   */
   @Override
+  @Transactional
   public Boolean deleteByUuid(Principal principal, UUID uuid) {
-    if (Boolean.TRUE.equals(kcComponent.deleteKcUser(uuid))) {
-      return service.deleteByUuid(principal, this.findModelByUuid(principal, uuid));
+    service.deleteByUuid(principal, this.findModelByUuid(principal, uuid));
+    if (!Boolean.TRUE.equals(kcComponent.deleteKcUser(uuid))) {
+      throw new KeycloakCallException(KEYCLOAK_DELETE_USER_ERROR.getCode(), uuid);
     }
-    throw new KeycloakCallException(KEYCLOAK_DELETE_USER_ERROR.getCode());
+    return true;
   }
 
   private UserModel findModelByUuid(Principal principal, UUID uuid) {
     return service.findByUuid(principal, uuid);
+  }
+
+  /**
+   * Compensates a failed creation by removing the user just created on Keycloak.
+   * If the removal fails too, the user stays orphaned on Keycloak: it is logged and
+   * attached to the original error, which is the one rethrown.
+   */
+  private void removeKeycloakUser(UUID userUuid, RuntimeException originalError) {
+    try {
+      kcComponent.deleteKcUser(userUuid);
+    } catch (RuntimeException compensationError) {
+      log.error("Utente {} rimasto orfano su Keycloak: rimozione non riuscita", userUuid,
+          compensationError);
+      originalError.addSuppressed(compensationError);
+    }
+  }
+
+  private RuntimeException toUserError(RuntimeException exception, String email) {
+    if (exception instanceof DataIntegrityViolationException integrityError) {
+      return new DataIntegrityException(resolveUserIntegrityError(integrityError), email);
+    }
+    return exception;
   }
 
   private String resolveUserIntegrityError(DataIntegrityViolationException exception) {
