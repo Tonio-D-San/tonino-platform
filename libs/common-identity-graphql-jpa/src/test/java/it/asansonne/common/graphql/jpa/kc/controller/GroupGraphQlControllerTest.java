@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import it.asansonne.common.core.exception.custom.ConflictException;
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.conf.GraphQlConf;
 import it.asansonne.common.graphql.jpa.kc.csr.component.GroupComponent;
 import it.asansonne.common.graphql.jpa.kc.dto.page.GroupPage;
 import it.asansonne.common.graphql.jpa.kc.exception.handler.GraphQlExceptionResolver;
@@ -41,7 +40,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         "spring.graphql.schema.file-extensions=.graphql"
     }
 )
-@Import({GraphQlConf.class, GraphQlExceptionResolver.class})
+@Import(GraphQlExceptionResolver.class)
 class GroupGraphQlControllerTest {
 
   private static final String GROUP_FIELDS = "uuid role path description";

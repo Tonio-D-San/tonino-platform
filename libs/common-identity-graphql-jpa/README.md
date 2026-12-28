@@ -4,7 +4,7 @@ Gestione di utenti e gruppi via GraphQL. Il dominio (persistenza JPA su PostgreS
 
 ## Attivazione
 
-Basta la dipendenza: `CommonIdentityGraphQlJpaAutoConfiguration` (registrata in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) attiva i componenti della libreria, resolver GraphQL compresi; `CommonIdentityJpaAutoConfiguration` (da `common-identity-jpa`) entità e repository. Il servizio non deve fare la scansione dei package delle librerie.
+Basta la dipendenza: `CommonIdentityGraphQlJpaAutoConfiguration` (registrata in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) attiva i componenti della libreria, resolver GraphQL compresi; `CommonIdentityJpaAutoConfiguration` (da `common-identity-jpa`) entità e repository; `CommonGraphQlAutoConfiguration` (da `common-graphql`) lo scalar `Long` dello schema comune, anche nei test `@GraphQlTest`. Il servizio non deve fare la scansione dei package delle librerie.
 
 ## API dei gruppi
 
