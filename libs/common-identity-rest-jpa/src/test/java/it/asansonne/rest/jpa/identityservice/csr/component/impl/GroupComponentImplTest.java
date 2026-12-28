@@ -1,5 +1,6 @@
 package it.asansonne.rest.jpa.identityservice.csr.component.impl;
 
+import static it.asansonne.common.identity.jpa.enums.ErrorMessage.GROUP_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,11 +19,11 @@ import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.service.GroupService;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
-import it.asansonne.rest.jpa.identityservice.csr.service.GroupService;
 import it.asansonne.rest.jpa.identityservice.enums.ErrorMessage;
 import it.asansonne.rest.jpa.identityservice.mapper.GroupMapper;
 import java.sql.SQLException;
@@ -75,7 +76,7 @@ class GroupComponentImplTest {
     void updateOfMissingGroupFailsWithNotFound() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.GROUP_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(GROUP_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.updateByUuid(null, uuid, UpdateGroup.builder().build()))
           .isInstanceOf(NotFoundException.class);
@@ -153,7 +154,7 @@ class GroupComponentImplTest {
     void missingGroupFailsWithNotFoundWithoutTouchingKeycloak() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.GROUP_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(GROUP_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.deleteByUuid(null, uuid))
           .isInstanceOf(NotFoundException.class);
