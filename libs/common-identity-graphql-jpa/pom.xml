@@ -36,6 +36,14 @@
             <artifactId>common-jpa</artifactId>
             <version>1.3.0-SNAPSHOT</version>
         </dependency>
+
+        <!-- ===== DA QUI: dipendenze aggiunte per E1.5 (test dei resolver GraphQL) ===== -->
+        <!-- @GraphQlTest e GraphQlTester: verificano schema e resolver insieme -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-graphql-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 </project>
