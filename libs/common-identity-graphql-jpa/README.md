@@ -1,14 +1,14 @@
 # common-identity-graphql-jpa
 
-Gestione di utenti e gruppi via GraphQL, con persistenza JPA (PostgreSQL) e sincronizzazione su Keycloak.
+Gestione di utenti e gruppi via GraphQL. Il dominio (persistenza JPA su PostgreSQL, service, sincronizzazione con Keycloak, codici d'errore) viene da `common-identity-jpa`; questa libreria aggiunge schema, resolver, component e mapping verso i DTO e le pagine GraphQL.
 
 ## Attivazione
 
-Basta la dipendenza: `CommonIdentityGraphQlJpaAutoConfiguration` (registrata in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) attiva componenti, entità e repository di utenti e gruppi, resolver GraphQL compresi. Il servizio non deve fare la scansione dei package della libreria.
+Basta la dipendenza: `CommonIdentityGraphQlJpaAutoConfiguration` (registrata in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) attiva i componenti della libreria, resolver GraphQL compresi; `CommonIdentityJpaAutoConfiguration` (da `common-identity-jpa`) entità e repository. Il servizio non deve fare la scansione dei package delle librerie.
 
 ## API dei gruppi
 
-La libreria espone già schema e resolver (`GroupGraphQlController`), che delegano a `GroupComponent`.
+La libreria espone già schema e resolver (`GroupGraphQlController`), che delegano a `GroupComponent`; le modifiche passano da `GroupManager` di `common-identity-jpa`.
 
 | Operazione | Tipo | Note |
 | --- | --- | --- |
@@ -51,4 +51,4 @@ I resolver ricevono il `Principal` da Spring Security. Una richiesta senza utent
 
 ## Errori
 
-`GraphQlExceptionResolver` traduce le eccezioni applicative in errori GraphQL: il codice d'errore (es. `error.identity.group.not.found`) è il `message`, e le `extensions` contengono anche argomenti e tipo dell'eccezione. Le eccezioni non previste rispondono con `INTERNAL_ERROR` e il codice generico `error.common.uncaught`, senza dettagli: il dettaglio resta nel log. Anche gli errori di Keycloak (`KeycloakCallException`) arrivano senza argomenti, cioè senza URL né risposta di Keycloak, e le `IllegalArgumentException` rispondono con `BAD_REQUEST` e il codice generico `error.common.bad.request`.
+`GraphQlExceptionResolver` traduce le eccezioni applicative in errori GraphQL: il codice d'errore (es. `error.identity.group.not.found`, elenco nel README di `common-identity-jpa`) è il `message`, e le `extensions` contengono anche argomenti e tipo dell'eccezione. Le eccezioni non previste rispondono con `INTERNAL_ERROR` e il codice generico `error.common.uncaught`, senza dettagli: il dettaglio resta nel log. Anche gli errori di Keycloak (`KeycloakCallException`) arrivano senza argomenti, cioè senza URL né risposta di Keycloak, e le `IllegalArgumentException` rispondono con `BAD_REQUEST` e il codice generico `error.common.bad.request`.

@@ -8,8 +8,9 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Activates the library with its dependency alone: components and REST controllers of users and
- * groups. Entities and repositories come from common-identity-jpa.
+ * Activates the library with its dependency alone: components of users and groups, web security
+ * and logging filter. Entities and repositories come from common-identity-jpa; the REST
+ * controllers are written by the service.
  */
 @AutoConfiguration
 @ConditionalOnClass(UserRepository.class)
