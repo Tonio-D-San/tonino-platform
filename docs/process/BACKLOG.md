@@ -194,3 +194,24 @@ Le app girano sul NAS come app del catalogo di nas-control. Il lavoro sul NAS si
 - **E12.5 – Demo pubblica** (`type:task`)
   Collegato a nas-control N8.3: le app scelte per la demo raggiungibili da internet tramite sidecar Tailscale Funnel; con il dominio proprio, Cloudflare Tunnel.
   Accettazione: demo raggiungibile da internet; pannello, admin Keycloak e servizi di casa non raggiungibili.
+
+### E13 – Modulo `common-identity-jpa` (#88)
+Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
+
+Decisione: [`docs/decisions/0001-common-identity-jpa.md`](../decisions/0001-common-identity-jpa.md). Il dominio comune di utenti e gruppi si sposta in `libs/common-identity-jpa`; `common-identity-rest-jpa` e `common-identity-graphql-jpa` restano adattatori del protocollo. Ogni task lascia la build verde.
+
+- **E13.1 – Persistenza in `common-identity-jpa`** (`type:task`)
+  Nuovo modulo con model, repository, specification, `UserSpecificationUtils`, script SQL e autoconfigurazione (`@EntityScan`, `@EnableJpaRepositories`); test di specification e utils spostati; le due librerie dipendono dal modulo e perdono le copie.
+  Accettazione: una sola copia della persistenza; `mvn clean verify` verde.
+- **E13.2 – Service in `common-identity-jpa`** (`type:task`)
+  Interfacce (unione dei metodi di oggi) e implementazioni di `UserService` e `GroupService`, con i loro test.
+  Accettazione: una sola copia dei service; le due librerie li usano.
+- **E13.3 – Sincronizzazione con Keycloak in `common-identity-jpa`** (`type:task`)
+  Create con compensazione, update e delete (DB poi Keycloak in transazione) di utenti e gruppi, su model; i component di protocollo chiamano il dominio e fanno solo il mapping nei DTO e nelle pagine.
+  Accettazione: una sola copia della sincronizzazione e dei suoi test; i test dei component di protocollo coprono il mapping.
+- **E13.4 – Codici d'errore unici `error.identity.*`** (`type:task`)
+  `ErrorMessage` del dominio in `common-identity-jpa`; i codici `error.adms.*` di graphql-jpa diventano `error.identity.*`.
+  Accettazione: lo stesso caso ha lo stesso codice in REST e GraphQL; cambio di contratto indicato nella PR.
+- **E13.5 – Documentazione dei moduli identity** (`type:task`)
+  README di `common-identity-jpa` e delle due librerie, tabella del `README.md` di root e di `.claude/CLAUDE.md`.
+  Accettazione: chi legge sa quale dipendenza usare e cosa contiene ogni modulo.
