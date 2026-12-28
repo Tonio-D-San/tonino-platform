@@ -5,7 +5,7 @@ L'utente contiene i dati anagrafici principali, i contatti e il gruppo/ruolo
 associato. Non espone l'id tecnico del database, ma solo l'identificativo
 pubblico `uuid`.
 """
-interface User implements BaseOutput {
+type User implements BaseOutput {
     """
     Identificativo pubblico stabile dell'utente.
     """
@@ -66,7 +66,7 @@ Rappresenta un gruppo applicativo.
 Il gruppo identifica un ruolo o una posizione logica nella gerarchia applicativa.
 Può essere usato per organizzare utenti, permessi o percorsi logici.
 """
-interface Group implements BaseOutput {
+type Group implements BaseOutput {
     """
     Identificativo pubblico stabile del gruppo.
     """
