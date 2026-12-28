@@ -82,6 +82,10 @@ Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
   Nota: `UserSpecifications` non è un bean Spring (classe `final`, costruttore privato, niente `@Component`), quindi `UserServiceImpl` non si avvia; va corretto come `GroupSpecifications` in E1.2. Anche delete, findByUuid e le ricerche di `UserComponentImpl` sono vuoti (restituiscono `false`/`null`).
 - **E2.3 – Test di UserMapper e UserSpecificationUtils** (`type:task`)
   Accettazione per tutti: operazioni e filtri di `FilterUser` testati, errori di Keycloak gestiti (`KeycloakCallException`).
+- **E2.4 – Query e mutation GraphQL degli utenti in common-identity-graphql-jpa** (`type:task`)
+  Accettazione: come E1.5 per i gruppi: `UserGraphQlController` che delega a `UserComponent`, query e mutation nello schema, test con `@GraphQlTest`. Dipende da E2.2.
+- **E2.5 – Richieste GraphQL non autenticate come UNAUTHORIZED** (`type:task`)
+  Accettazione: una richiesta senza utente autenticato risponde con `ErrorType.UNAUTHORIZED` invece di un errore interno ("No Authentication"); test con `@GraphQlTest`.
 
 ### E3 – Allineamento delle librerie identity
 Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0

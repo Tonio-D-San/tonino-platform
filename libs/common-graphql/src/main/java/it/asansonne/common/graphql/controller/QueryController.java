@@ -16,7 +16,10 @@ public interface QueryController<O extends Dto, F extends Filter> {
 
   O findByUuid(Principal principal, @Argument UUID uuid);
 
-  OutputPage<O> findByIsActive(Principal principal, @Argument Boolean isActive);
+  OutputPage<O> findByIsActive(
+      Principal principal, @Argument Boolean isActive,
+      @Argument Integer page, @Argument Integer size, @Argument String direction
+  );
 
   OutputPage<O> findAll(
       Principal principal, @Argument F filter,
