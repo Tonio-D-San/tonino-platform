@@ -13,6 +13,7 @@ import it.asansonne.common.graphql.jpa.kc.csr.service.GroupService;
 import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
+import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import it.asansonne.common.identity.dto.request.CreateGroup;
@@ -117,13 +118,23 @@ public class GroupComponentImpl implements GroupComponent {
     return mapper.toPage(service.findAll(principal, filter, pageable));
   }
 
+  /**
+   * Updates the group description: database first, Keycloak last, in one database
+   * transaction. If Keycloak fails, the exception rolls back the database update.
+   */
   @Override
+  @Transactional
   public Group updateByUuid(Principal principal, UUID uuid, UpdateGroup input) {
     GroupModel model = service.findByUuid(principal, uuid);
-    if (input.description() != null) {
-      model.setDescription(input.description());
+    if (input.description() == null) {
+      return mapper.toDto(service.update(principal, model));
     }
-    return mapper.toDto(service.update(principal, model));
+    model.setDescription(input.description());
+    Group group = mapper.toDto(service.update(principal, model));
+    kcComponent.updateKcGroup(uuid, UpdateKcGroup.builder()
+        .attributes(Map.of(KcGroup.DESCRIPTION, List.of(input.description())))
+        .build());
+    return group;
   }
 
   /**
