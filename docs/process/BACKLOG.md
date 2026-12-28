@@ -78,6 +78,7 @@ Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
 Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
 
 - **E2.1 – Test e completamento UserComponent/UserService in common-identity-rest-jpa** (`type:task`)
+  Nota (da E2.2): `updateByUuid` ignora l'uuid (`mapper.updateToModel` crea un model nuovo, che `saveAndFlush` inserisce come utente nuovo); la delete va prima su Keycloak e poi nel DB; la create compensa solo gli errori di integrità. Allineare a graphql-jpa: update dell'utente esistente con email su Keycloak, delete DB poi Keycloak in transazione, compensazione su ogni errore.
 - **E2.2 – Test e completamento UserComponent/UserService in common-identity-graphql-jpa** (`type:task`)
   Nota: `UserSpecifications` non è un bean Spring (classe `final`, costruttore privato, niente `@Component`), quindi `UserServiceImpl` non si avvia; va corretto come `GroupSpecifications` in E1.2. Anche delete, findByUuid e le ricerche di `UserComponentImpl` sono vuoti (restituiscono `false`/`null`).
 - **E2.3 – Test di UserMapper e UserSpecificationUtils** (`type:task`)

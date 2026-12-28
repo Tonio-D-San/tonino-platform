@@ -63,7 +63,7 @@ public class UserMapper
   @Override
   public User toDto(UserModel model) {
     if (model == null) {
-      throw new NotFoundException(DTO_NOT_FOUND.getCode());
+      throw new NotFoundException(MODEL_NOT_FOUND.getCode());
     }
     log.debug("Mapping Complete User: {}", model);
     User out = User.builder()

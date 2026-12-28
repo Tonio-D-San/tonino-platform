@@ -16,6 +16,20 @@ La libreria espone già schema e resolver (`GroupGraphQlController`), che delega
 | `updateGroup(uuid, input)` | mutation | aggiorna database e descrizione su Keycloak |
 | `deleteGroup(uuid, delete)` | mutation | solo con `delete: true` e solo se il gruppo non ha utenti |
 
+## API degli utenti
+
+Resolver in `UserGraphQlController`, che delega a `UserComponent`.
+
+| Operazione | Tipo | Note |
+| --- | --- | --- |
+| `userByUuid(uuid)` | query | `NOT_FOUND` se non esiste |
+| `userByEmail(email)` | query | `NOT_FOUND` se non esiste |
+| `users(filter, page, size, direction)` | query | ricerca paginata, stessi default dei gruppi; `role` filtra sul gruppo dell'utente |
+| `usersByIsActive(isActive, page, size, direction)` | query | come sopra |
+| `createUser(input)` | mutation | crea su Keycloak nel gruppo del ruolo, poi nel database; `BAD_REQUEST` se l'email esiste già |
+| `updateUser(uuid, input)` | mutation | aggiorna email e telefono; l'email cambiata anche su Keycloak |
+| `deleteUser(uuid, delete)` | mutation | solo con `delete: true`; database, poi Keycloak |
+
 Lo schema è in `src/main/resources/graphql/` (`identity-schema.graphql`, `identity-query.graphql`).
 
 ## Configurazione richiesta al servizio
@@ -29,7 +43,7 @@ spring.graphql.schema.file-extensions=.graphql
 
 ## Sicurezza
 
-I resolver ricevono il `Principal` da Spring Security: una richiesta senza utente autenticato viene rifiutata. L'autenticazione (resource server JWT su Keycloak) la configura il servizio.
+I resolver ricevono il `Principal` da Spring Security. Una richiesta senza utente autenticato risponde con `UNAUTHORIZED` (`error.common.auth.authentication.failed`); un accesso negato (`AccessDeniedException`) con `FORBIDDEN` (`error.common.forbidden.access`). L'autenticazione (resource server JWT su Keycloak) la configura il servizio.
 
 ## Errori
 
