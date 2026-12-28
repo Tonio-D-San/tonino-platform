@@ -30,6 +30,7 @@ Platform di **librerie riutilizzabili** (Spring Boot) con interfacce comuni, log
 | `libs/common-jpa` | Gestione persistenza |
 | `libs/common-keycloak` | Client REST e chiamate a Keycloak |
 | `libs/common-identity-core` | Modello e logica comune di identità |
+| `libs/common-identity-jpa` | Dominio comune di utenti e gruppi: JPA, service, sincronizzazione Keycloak, codici d'errore |
 | `libs/common-identity-graphql-jpa` | Gestione utenti: GraphQL + JPA + Keycloak + PostgreSQL |
 | `libs/common-identity-rest-jpa` | Gestione utenti: REST + JPA + Keycloak + PostgreSQL |
 | `services/identity-service` | Submodule: servizio Identity, repository separata |
