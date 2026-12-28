@@ -66,17 +66,26 @@ Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
 - **E1.1 – Test e completamento GroupComponent/GroupService in common-identity-rest-jpa** (`type:task`)
   Accettazione: create, read, update, delete e ricerca con `Specification` testati; sincronizzazione con Keycloak verificata con mock di `KcService`.
 - **E1.2 – Test e completamento GroupComponent/GroupService in common-identity-graphql-jpa** (`type:task`)
-  Accettazione: come E1.1, più le mutation e query GraphQL.
+  Accettazione: come E1.1. Le query e mutation GraphQL sono in E1.5.
 - **E1.3 – Test dei GroupMapper** (`type:task`)
-  Accettazione: mapping request → model → response coperto in entrambe le librerie.
+  Accettazione: mapping request → model → response coperto in entrambe le librerie. In graphql-jpa `GroupMapper.toModel(CreateGroup)` non è più usato dalla create (path vuoto, TODO): decidere se toglierlo.
+- **E1.4 – updateKcGroup e cancellazione idempotente in common-keycloak** (`type:task`)
+  Accettazione: `KcService`/`KcComponent` espongono `updateKcGroup` (con `UpdateKcGroup`); `deleteKcGroup` tratta il 404 come successo; l'update del gruppo nelle librerie identity aggiorna anche la descrizione su Keycloak.
+- **E1.5 – Query e mutation GraphQL dei gruppi in common-identity-graphql-jpa** (`type:task`)
+  Accettazione: lo schema espone le query (per uuid, per role, paginata con `FilterGroup`, per stato attivo) e le mutation (create, update, delete) dei gruppi; i resolver chiamano solo `GroupComponent`; test dei resolver con `@GraphQlTest`.
 
 ### E2 – CRUD utenti nelle librerie identity
 Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
 
 - **E2.1 – Test e completamento UserComponent/UserService in common-identity-rest-jpa** (`type:task`)
 - **E2.2 – Test e completamento UserComponent/UserService in common-identity-graphql-jpa** (`type:task`)
+  Nota: `UserSpecifications` non è un bean Spring (classe `final`, costruttore privato, niente `@Component`), quindi `UserServiceImpl` non si avvia; va corretto come `GroupSpecifications` in E1.2. Anche delete, findByUuid e le ricerche di `UserComponentImpl` sono vuoti (restituiscono `false`/`null`).
 - **E2.3 – Test di UserMapper e UserSpecificationUtils** (`type:task`)
   Accettazione per tutti: operazioni e filtri di `FilterUser` testati, errori di Keycloak gestiti (`KeycloakCallException`).
+- **E2.4 – Query e mutation GraphQL degli utenti in common-identity-graphql-jpa** (`type:task`)
+  Accettazione: come E1.5 per i gruppi: `UserGraphQlController` che delega a `UserComponent`, query e mutation nello schema, test con `@GraphQlTest`. Dipende da E2.2.
+- **E2.5 – Richieste GraphQL non autenticate come UNAUTHORIZED** (`type:task`)
+  Accettazione: una richiesta senza utente autenticato risponde con `ErrorType.UNAUTHORIZED` invece di un errore interno ("No Authentication"); test con `@GraphQlTest`.
 
 ### E3 – Allineamento delle librerie identity
 Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
@@ -116,6 +125,7 @@ Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 
 - **E7.1 – Testcontainers PostgreSQL per le librerie identity** (`type:task`)
+  Accettazione: su PostgreSQL reale verificati `GroupRepository.existsByUuidAndUsersIsNotEmpty` e il rollback di `GroupComponentImpl.deleteByUuid` quando Keycloak fallisce (oggi coperti solo da mock).
 - **E7.2 – Testcontainers Keycloak per common-keycloak** (`type:task`), con il realm di `services/keycloak`.
 
 ### E8 – Qualità e sicurezza
