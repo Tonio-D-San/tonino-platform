@@ -1,7 +1,6 @@
 package it.asansonne.common.graphql.jpa.kc.csr.service.impl;
 
 import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.GROUP_NOT_FOUND;
-import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.USER_NOT_FOUND;
 
 import it.asansonne.common.core.exception.custom.NotFoundException;
 import it.asansonne.common.graphql.jpa.kc.csr.repository.GroupRepository;
@@ -41,8 +40,8 @@ public class GroupServiceImpl implements GroupService {
     if (repository.existsByUuid(model.getUuid())) {
       repository.delete(model);
       return true;
-    } else {
-      throw new NotFoundException(GROUP_NOT_FOUND.getCode());}
+    }
+    throw new NotFoundException(GROUP_NOT_FOUND.getCode());
   }
 
   @Override
@@ -65,9 +64,8 @@ public class GroupServiceImpl implements GroupService {
   public GroupModel update(Principal principal, GroupModel model) {
     if (repository.existsByUuid(model.getUuid())) {
       return repository.saveAndFlush(model);
-    } else {
-      throw new NotFoundException(USER_NOT_FOUND.getCode());
     }
+    throw new NotFoundException(GROUP_NOT_FOUND.getCode());
   }
 
 }
