@@ -9,6 +9,7 @@ import it.asansonne.common.core.exception.custom.ConflictException;
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
+import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import it.asansonne.common.identity.dto.request.CreateGroup;
@@ -76,13 +77,23 @@ public class GroupComponentImpl implements GroupComponent {
     return mapper.toDto(service.findAll(principal, filter, pageable));
   }
 
+  /**
+   * Updates the group description: database first, Keycloak last, in one database
+   * transaction. If Keycloak fails, the exception rolls back the database update.
+   */
   @Override
+  @Transactional
   public Group updateByUuid(Principal principal, UUID uuid, UpdateGroup update) {
     GroupModel model = service.findByUuid(principal, uuid);
-    if (update.description() != null) {
-      model.setDescription(update.description());
+    if (update.description() == null) {
+      return mapper.toDto(service.update(principal, model));
     }
-    return mapper.toDto(service.update(principal, model));
+    model.setDescription(update.description());
+    Group group = mapper.toDto(service.update(principal, model));
+    kcComponent.updateKcGroup(uuid, UpdateKcGroup.builder()
+        .attributes(Map.of(KcGroup.DESCRIPTION, List.of(update.description())))
+        .build());
+    return group;
   }
 
   @Override
