@@ -44,7 +44,10 @@ public class UserSpecifications implements ModelSpecifications<UserModel, Filter
    * @return the specification
    */
   public static Specification<UserModel> hasRole(String role) {
-    return SpecificationUtils.likeIgnoringShortValue("role", role);
+    return (root, _, cb) ->
+        role == null
+            ? null
+            : cb.equal(root.join("group").get("role"), role);
   }
 
   /**
