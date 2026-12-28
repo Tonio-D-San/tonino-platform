@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.conf.GraphQlConf;
 import it.asansonne.common.graphql.jpa.kc.csr.component.UserComponent;
 import it.asansonne.common.graphql.jpa.kc.dto.page.UserPage;
 import it.asansonne.common.graphql.jpa.kc.exception.handler.GraphQlExceptionResolver;
@@ -43,7 +42,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         "spring.graphql.schema.file-extensions=.graphql"
     }
 )
-@Import({GraphQlConf.class, GraphQlExceptionResolver.class})
+@Import(GraphQlExceptionResolver.class)
 class UserGraphQlControllerTest {
 
   private static final String USER_FIELDS = "uuid name surname email phoneNumber group { role }";
