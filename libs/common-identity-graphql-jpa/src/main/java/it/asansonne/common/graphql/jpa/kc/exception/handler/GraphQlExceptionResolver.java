@@ -109,9 +109,10 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
       default -> {
       }
     }
+    // Il dettaglio resta nel log: al client va solo un codice generico.
     log.error("GraphQL internal error", ex);
     return GraphqlErrorBuilder.newError(env)
-        .message("Uncaught exception: " + ex.getMessage() + "\n" + ex.getClass().getName())
+        .message(ErrorMessage.UNCAUGHT_ERROR.getCode())
         .errorType(ErrorType.INTERNAL_ERROR)
         .build();
   }
