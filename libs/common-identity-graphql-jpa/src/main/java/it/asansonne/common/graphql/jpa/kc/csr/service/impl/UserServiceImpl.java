@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 public class UserServiceImpl implements UserService {
 
   private final UserRepository repository;
-  private UserSpecifications s;
+  private final UserSpecifications specifications;
 
   @Override
   public UserModel userByEmail(Principal principal, String email) {
@@ -51,7 +51,7 @@ public class UserServiceImpl implements UserService {
 
   @Override
   public Page<UserModel> findAll(Principal principal, FilterUser filter, Pageable pageable) {
-    return repository.findAll(s.withFilter(filter), pageable);
+    return repository.findAll(specifications.withFilter(filter), pageable);
   }
 
   @Override
@@ -65,6 +65,8 @@ public class UserServiceImpl implements UserService {
 
   @Override
   public Boolean deleteByUuid(Principal principal, UserModel model) {
-    return false;
+    repository.delete(model);
+    repository.flush();
+    return true;
   }
 }
