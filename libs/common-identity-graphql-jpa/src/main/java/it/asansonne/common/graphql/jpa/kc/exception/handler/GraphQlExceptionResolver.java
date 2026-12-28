@@ -60,15 +60,17 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
             .build();
       }
       case KeycloakCallException e -> {
+        // Gli argomenti (URL e risposta di Keycloak) restano nel log, non arrivano al client.
         log.warn("Keycloak call error in GraphQL resolver: code={}, args={}",
             e.getErrorCode(), e.getArgs());
-        return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(),
+        return buildError(env, e.getErrorCode(), new Object[0], e.getClass(),
             ErrorType.INTERNAL_ERROR);
       }
       case IllegalArgumentException e -> {
+        // Il messaggio può venire da librerie interne: al client va solo il codice generico.
         log.warn("Illegal argument in GraphQL resolver", e);
         return GraphqlErrorBuilder.newError(env)
-            .message(e.getMessage())
+            .message(ErrorMessage.BAD_REQUEST.getCode())
             .errorType(ErrorType.BAD_REQUEST)
             .build();
       }
