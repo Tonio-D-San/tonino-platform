@@ -16,7 +16,9 @@ import static it.asansonne.common.keycloak.enums.KcUserPayloadKey.USERNAME;
 
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.CreateKcUser;
+import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
+import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.enums.RequiredAction;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,6 +67,28 @@ public class RestCall {
     if (request.attributes() != null && !request.attributes().isEmpty()) {
       ATTRIBUTES.put(payload, request.attributes());
     }
+    return payload;
+  }
+
+  /**
+   * Builds the group update payload. Keycloak replaces all attributes on update, so the
+   * given attributes are merged into the existing ones; the name changes only when given.
+   *
+   * @param existing the group as it is on Keycloak
+   * @param request  the changes
+   * @return the payload
+   */
+  public static Map<String, Object> buildPayload(KcGroup existing, UpdateKcGroup request) {
+    Map<String, Object> payload = new LinkedHashMap<>();
+    NAME.put(payload, request.name() != null ? request.name() : existing.name());
+    Map<String, List<String>> attributes = new LinkedHashMap<>();
+    if (existing.attributes() != null) {
+      attributes.putAll(existing.attributes());
+    }
+    if (request.attributes() != null) {
+      attributes.putAll(request.attributes());
+    }
+    ATTRIBUTES.put(payload, attributes);
     return payload;
   }
 

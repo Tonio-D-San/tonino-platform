@@ -3,6 +3,7 @@ package it.asansonne.common.keycloak.component.impl;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.CreateKcUser;
+import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.dto.output.KcUser;
@@ -55,6 +56,11 @@ public class KcComponentImpl implements KcComponent {
   @Override
   public KcUser updateKcUser(UUID uuid, UpdateKcUser user) {
     return service.updateKcUser(uuid, user);
+  }
+
+  @Override
+  public KcGroup updateKcGroup(UUID uuid, UpdateKcGroup group) {
+    return service.updateKcGroup(uuid, group);
   }
 
   @Override
