@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import it.asansonne.common.core.exception.custom.ForbiddenException;
 import it.asansonne.common.graphql.conf.GraphQlConf;
 import it.asansonne.common.graphql.jpa.kc.csr.component.GroupComponent;
 import it.asansonne.common.graphql.jpa.kc.csr.component.UserComponent;
@@ -22,8 +23,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
- * Spring Security errors in the resolvers: they must reach the client as UNAUTHORIZED or
- * FORBIDDEN, not as internal errors.
+ * Security errors in the resolvers, from Spring Security or from the application: they must
+ * reach the client as UNAUTHORIZED or FORBIDDEN, not as internal or bad request errors.
  */
 @GraphQlTest(
     controllers = {GroupGraphQlController.class, UserGraphQlController.class},
@@ -74,6 +75,20 @@ class GraphQlSecurityErrorsTest {
             && UNAUTHORIZED.equals(error.getMessage()));
 
     verifyNoInteractions(groupComponent);
+  }
+
+  @Test
+  void forbiddenExceptionIsForbiddenWithItsErrorCode() {
+    SecurityContextHolder.getContext()
+        .setAuthentication(new TestingAuthenticationToken("viewer", "n/a", "ROLE_VIEWER"));
+    when(groupComponent.findByRole("admin"))
+        .thenThrow(new ForbiddenException("error.adms.group.forbidden"));
+
+    graphQlTester.document("{ groupByRole(role: \"admin\") { uuid } }")
+        .execute()
+        .errors()
+        .expect(error -> error.getErrorType() == ErrorType.FORBIDDEN
+            && "error.adms.group.forbidden".equals(error.getMessage()));
   }
 
   @Test

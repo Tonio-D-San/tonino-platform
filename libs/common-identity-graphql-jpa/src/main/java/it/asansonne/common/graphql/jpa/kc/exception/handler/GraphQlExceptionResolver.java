@@ -78,7 +78,7 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
       }
       case ForbiddenException e -> {
         log.warn("GraphQL forbidden: code={}, args={}", e.getErrorCode(), e.getArgs());
-        return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(), ErrorType.BAD_REQUEST);
+        return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(), ErrorType.FORBIDDEN);
       }
       case UnauthorizedException e -> {
         log.warn("Unauthorized access in GraphQL resolver: code={}, args={}",
