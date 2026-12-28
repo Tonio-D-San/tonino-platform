@@ -4,13 +4,13 @@ import static it.asansonne.common.core.enums.ErrorMessage.DTO_NOT_FOUND;
 import static it.asansonne.common.core.enums.ErrorMessage.MODEL_NOT_FOUND;
 
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.rest.mapper.CreateRequestMapper;
-import it.asansonne.common.rest.mapper.ResponseMapper;
-import it.asansonne.common.rest.mapper.UpdateRequestMapper;
 import it.asansonne.common.identity.dto.request.CreateUser;
 import it.asansonne.common.identity.dto.request.UpdateUser;
 import it.asansonne.common.identity.dto.response.User;
-import it.asansonne.rest.jpa.identityservice.model.UserModel;
+import it.asansonne.common.identity.jpa.model.UserModel;
+import it.asansonne.common.rest.mapper.CreateRequestMapper;
+import it.asansonne.common.rest.mapper.ResponseMapper;
+import it.asansonne.common.rest.mapper.UpdateRequestMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

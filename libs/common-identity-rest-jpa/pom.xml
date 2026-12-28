@@ -35,9 +35,12 @@
             <groupId>it.asansonne</groupId>
             <artifactId>common-jpa</artifactId>
         </dependency>
+
+        <!-- ===== DA QUI: dipendenze aggiunte per E13.1 (persistenza in common-identity-jpa) ===== -->
+        <!-- Entità, repository e specification di utenti e gruppi -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-persistence</artifactId>
+            <groupId>it.asansonne</groupId>
+            <artifactId>common-identity-jpa</artifactId>
         </dependency>
     </dependencies>
 

@@ -8,9 +8,9 @@ import static org.mockito.Mockito.when;
 
 import it.asansonne.common.core.exception.custom.NotFoundException;
 import it.asansonne.common.identity.dto.request.FilterGroup;
-import it.asansonne.rest.jpa.identityservice.csr.repository.GroupRepository;
-import it.asansonne.rest.jpa.identityservice.csr.repository.specification.GroupSpecifications;
-import it.asansonne.rest.jpa.identityservice.model.GroupModel;
+import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.repository.GroupRepository;
+import it.asansonne.common.identity.jpa.repository.specification.GroupSpecifications;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

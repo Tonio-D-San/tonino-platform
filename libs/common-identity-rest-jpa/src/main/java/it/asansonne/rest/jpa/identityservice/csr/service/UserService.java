@@ -1,8 +1,8 @@
 package it.asansonne.rest.jpa.identityservice.csr.service;
 
-import it.asansonne.common.jpa.service.CrudService;
 import it.asansonne.common.identity.dto.request.FilterUser;
-import it.asansonne.rest.jpa.identityservice.model.UserModel;
+import it.asansonne.common.identity.jpa.model.UserModel;
+import it.asansonne.common.jpa.service.CrudService;
 import java.security.Principal;
 
 /**
