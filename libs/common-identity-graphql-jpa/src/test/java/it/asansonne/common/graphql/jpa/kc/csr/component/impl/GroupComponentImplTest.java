@@ -1,5 +1,6 @@
 package it.asansonne.common.graphql.jpa.kc.csr.component.impl;
 
+import static it.asansonne.common.identity.jpa.enums.ErrorMessage.GROUP_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -14,13 +15,13 @@ import static org.mockito.Mockito.when;
 import it.asansonne.common.core.exception.custom.ConflictException;
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.jpa.kc.csr.service.GroupService;
 import it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage;
 import it.asansonne.common.graphql.jpa.kc.mapper.GroupMapper;
 import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.service.GroupService;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
@@ -51,7 +52,7 @@ class GroupComponentImplTest {
     @Test
     void findsGroupByRoleAndMapsItToDto() {
       var model = groupModel("admin", "Amministratori");
-      when(service.findByRole("admin")).thenReturn(model);
+      when(service.findByRole(null, "admin")).thenReturn(model);
 
       var group = component.findByRole("admin");
 
@@ -204,7 +205,7 @@ class GroupComponentImplTest {
     void missingGroupFailsWithNotFoundWithoutTouchingKeycloak() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.GROUP_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(GROUP_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.deleteByUuid(null, uuid))
           .isInstanceOf(NotFoundException.class);
@@ -290,7 +291,7 @@ class GroupComponentImplTest {
     void updateOfMissingGroupFailsWithNotFound() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.GROUP_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(GROUP_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.updateByUuid(null, uuid, UpdateGroup.builder().build()))
           .isInstanceOf(NotFoundException.class);
