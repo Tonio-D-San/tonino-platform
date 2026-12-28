@@ -1,0 +1,42 @@
+# Chiude le issue citate con Closes/Fixes/Resolves #n quando una PR viene mergiata in un branch
+# che non è quello predefinito: GitHub lo fa da solo solo per develop.
+#   - task → epic/*: si chiude la issue del task
+#   - hotfix → main: si chiude la issue dell'hotfix
+name: Close linked issues
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - 'epic/**'
+      - main
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  close:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the issues referenced by the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Il testo della PR passa da una variabile d'ambiente, mai interpolato nello script.
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          issues=$(printf '%s\n' "$PR_BODY" \
+            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]*:?[[:space:]]+#[0-9]+' \
+            | grep -oE '[0-9]+$' | sort -un || true)
+          if [ -z "$issues" ]; then
+            echo "::warning::La PR #$PR_NUMBER non cita issue con Closes/Fixes/Resolves #n"
+            exit 0
+          fi
+          for issue in $issues; do
+            echo "Chiudo la issue #$issue"
+            gh issue close "$issue" --comment "Chiusa dal merge della PR #$PR_NUMBER in \`$BASE_REF\`."
+          done
