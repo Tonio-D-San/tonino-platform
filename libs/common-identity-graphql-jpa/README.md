@@ -47,7 +47,7 @@ spring.graphql.schema.file-extensions=.graphql
 
 ## Sicurezza
 
-I resolver ricevono il `Principal` da Spring Security. Una richiesta senza utente autenticato risponde con `UNAUTHORIZED` (`error.common.auth.authentication.failed`); un accesso negato (`AccessDeniedException`) con `FORBIDDEN` (`error.common.forbidden.access`). L'autenticazione (resource server JWT su Keycloak) la configura il servizio.
+I resolver ricevono il `Principal` da Spring Security. Una richiesta senza utente autenticato risponde con `UNAUTHORIZED` (`error.common.auth.authentication.failed`); un accesso negato (`AccessDeniedException`) con `FORBIDDEN` (`error.common.forbidden.access`). Anche la `ForbiddenException` applicativa risponde con `FORBIDDEN`, con il suo codice d'errore. L'autenticazione (resource server JWT su Keycloak) la configura il servizio.
 
 ## Errori
 
