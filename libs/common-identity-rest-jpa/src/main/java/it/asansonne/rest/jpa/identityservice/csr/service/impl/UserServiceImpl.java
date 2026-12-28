@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 public class UserServiceImpl implements UserService {
 
   private final UserRepository repository;
-  private UserSpecifications specifications;
+  private final UserSpecifications specifications;
 
   @Override
   public UserModel me(Principal principal) {
@@ -52,12 +52,13 @@ public class UserServiceImpl implements UserService {
 
   @Override
   public UserModel create(Principal principal, UserModel model) {
-    return repository.save(model);
+    return repository.saveAndFlush(model);
   }
 
   @Override
   public Boolean deleteByUuid(Principal principal, UserModel model) {
     repository.delete(model);
+    repository.flush();
     return true;
   }
 

@@ -3,6 +3,7 @@ package it.asansonne.common.graphql.jpa.kc.exception.handler;
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import graphql.schema.DataFetchingEnvironment;
+import it.asansonne.common.core.enums.ErrorMessage;
 import it.asansonne.common.core.exception.custom.BadRequestException;
 import it.asansonne.common.core.exception.custom.ForbiddenException;
 import it.asansonne.common.core.exception.custom.NotFoundException;
@@ -20,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.graphql.execution.DataFetcherExceptionResolverAdapter;
 import org.springframework.graphql.execution.ErrorType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -92,6 +95,16 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
         log.warn("Method not implemented: code={}, args={}", e.getErrorCode(), e.getArgs());
         return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(),
             ErrorType.INTERNAL_ERROR);
+      }
+      case AuthenticationException e -> {
+        log.warn("GraphQL request without valid authentication: {}", e.getMessage());
+        return buildError(env, ErrorMessage.UNAUTHORIZED_ACCESS.getCode(), new Object[0],
+            e.getClass(), ErrorType.UNAUTHORIZED);
+      }
+      case AccessDeniedException e -> {
+        log.warn("GraphQL access denied: {}", e.getMessage());
+        return buildError(env, ErrorMessage.FORBIDDEN.getCode(), new Object[0], e.getClass(),
+            ErrorType.FORBIDDEN);
       }
       default -> {
       }

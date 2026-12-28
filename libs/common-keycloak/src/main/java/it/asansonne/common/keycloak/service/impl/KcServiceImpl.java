@@ -230,44 +230,12 @@ public class KcServiceImpl implements KcService {
 
   @Override
   public Boolean deleteKcUser(UUID uuid) {
-    ResponseEntity<Void> response = restClient.exchange(
-        KEYCLOAK,
-        userUrl(uuid),
-        HttpMethod.DELETE,
-        new HttpEntity<>(headersProvider.build()),
-        Void.class, errorHandler
-    );
-    if (response.getStatusCode() == HttpStatus.NO_CONTENT) {
-      log.info("Utente eliminato con successo su keycloak");
-      return true;
-    }
-    throw new KeycloakCallException(KEYCLOAK_CALL_ERROR.getCode(), properties.usersUrl(), response.getBody());
+    return deleteIdempotent(userUrl(uuid), "Utente", uuid);
   }
 
   @Override
   public Boolean deleteKcGroup(UUID uuid) {
-    String url = groupUrl(uuid);
-    ResponseEntity<Void> response;
-    try {
-      response = restClient.exchange(
-          KEYCLOAK,
-          url,
-          HttpMethod.DELETE,
-          new HttpEntity<>(headersProvider.build()),
-          Void.class, errorHandler
-      );
-    } catch (KeycloakCallException e) {
-      if (e.getStatus() == HttpStatus.NOT_FOUND) {
-        log.warn("Gruppo {} già assente su keycloak: cancellazione considerata riuscita", uuid);
-        return true;
-      }
-      throw e;
-    }
-    if (response.getStatusCode() == HttpStatus.NO_CONTENT) {
-      log.info("Gruppo eliminato con successo su keycloak");
-      return true;
-    }
-    throw new KeycloakCallException(KEYCLOAK_CALL_ERROR.getCode(), url, response.getBody());
+    return deleteIdempotent(groupUrl(uuid), "Gruppo", uuid);
   }
 
   @Override
@@ -313,6 +281,34 @@ public class KcServiceImpl implements KcService {
         Integer.class, errorHandler
     );
     return response.getBody() != null ? response.getBody() : 0L;
+  }
+
+  /**
+   * DELETE on Keycloak that treats 404 as success: the resource is already gone, so a retry
+   * after a partial failure realigns database and Keycloak.
+   */
+  private Boolean deleteIdempotent(String url, String kind, UUID uuid) {
+    ResponseEntity<Void> response;
+    try {
+      response = restClient.exchange(
+          KEYCLOAK,
+          url,
+          HttpMethod.DELETE,
+          new HttpEntity<>(headersProvider.build()),
+          Void.class, errorHandler
+      );
+    } catch (KeycloakCallException e) {
+      if (e.getStatus() == HttpStatus.NOT_FOUND) {
+        log.warn("{} {} già assente su keycloak: cancellazione considerata riuscita", kind, uuid);
+        return true;
+      }
+      throw e;
+    }
+    if (response.getStatusCode() == HttpStatus.NO_CONTENT) {
+      log.info("{} {} eliminato con successo su keycloak", kind, uuid);
+      return true;
+    }
+    throw new KeycloakCallException(KEYCLOAK_CALL_ERROR.getCode(), url, response.getBody());
   }
 
   private String groupUrl(UUID uuid) {
