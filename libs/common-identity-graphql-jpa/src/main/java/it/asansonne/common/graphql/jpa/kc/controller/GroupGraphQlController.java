@@ -1,5 +1,7 @@
 package it.asansonne.common.graphql.jpa.kc.controller;
 
+import static it.asansonne.common.graphql.jpa.kc.controller.GraphQlPaging.pageable;
+
 import it.asansonne.common.graphql.controller.MutationController;
 import it.asansonne.common.graphql.controller.QueryController;
 import it.asansonne.common.graphql.dto.page.OutputPage;
@@ -12,9 +14,6 @@ import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -27,9 +26,6 @@ import org.springframework.stereotype.Controller;
 @RequiredArgsConstructor
 public class GroupGraphQlController implements QueryController<Group, FilterGroup>,
     MutationController<Group, CreateGroup, UpdateGroup> {
-
-  private static final int DEFAULT_PAGE = 0;
-  private static final int DEFAULT_SIZE = 20;
 
   private final GroupComponent component;
 
@@ -83,14 +79,5 @@ public class GroupGraphQlController implements QueryController<Group, FilterGrou
       return false;
     }
     return component.deleteByUuid(principal, uuid);
-  }
-
-  private Pageable pageable(Integer page, Integer size, String direction) {
-    return PageRequest.of(
-        page == null ? DEFAULT_PAGE : page,
-        size == null ? DEFAULT_SIZE : size,
-        Sort.by(Sort.Direction.fromString(
-            direction == null || direction.isBlank() ? "ASC" : direction), UPDATED_AT)
-    );
   }
 }
