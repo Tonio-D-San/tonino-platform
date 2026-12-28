@@ -3,11 +3,11 @@ package it.asansonne.common.graphql.jpa.kc.csr.service.impl;
 import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.USER_NOT_FOUND;
 
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.jpa.kc.csr.repository.UserRepository;
-import it.asansonne.common.graphql.jpa.kc.csr.repository.specification.UserSpecifications;
 import it.asansonne.common.graphql.jpa.kc.csr.service.UserService;
-import it.asansonne.common.graphql.jpa.kc.model.UserModel;
 import it.asansonne.common.identity.dto.request.FilterUser;
+import it.asansonne.common.identity.jpa.model.UserModel;
+import it.asansonne.common.identity.jpa.repository.UserRepository;
+import it.asansonne.common.identity.jpa.repository.specification.UserSpecifications;
 import java.security.Principal;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
