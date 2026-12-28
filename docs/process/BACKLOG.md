@@ -101,6 +101,8 @@ Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
   Oggi `GraphQlExceptionResolver` la traduce in `BAD_REQUEST`. Accettazione: `FORBIDDEN` in GraphQL e `403` in REST, con test.
 - **E3.4 – Errore GraphQL di fallback senza dettagli interni** (`type:task`)
   Oggi il fallback risponde con `Uncaught exception: <messaggio>` e la classe. Accettazione: codice generico senza dettagli, GraphQL e REST; il dettaglio resta nel log.
+- **E3.5 – Errori Keycloak in GraphQL senza URL e risposta interni** (`type:task`)
+  Le `extensions` degli errori riportano gli argomenti di `KeycloakCallException`: URL di amministrazione e corpo della risposta di Keycloak. Accettazione: nessun dettaglio interno nella risposta, con test.
 
 ### E4 – Test delle librerie di base
 Label: `type:epic` · Milestone: 1.3.0
