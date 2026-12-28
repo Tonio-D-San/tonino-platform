@@ -7,19 +7,19 @@ import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.KEYCLOAK_
 
 import it.asansonne.common.core.exception.custom.ConflictException;
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
+import it.asansonne.common.identity.dto.request.CreateGroup;
+import it.asansonne.common.identity.dto.request.FilterGroup;
+import it.asansonne.common.identity.dto.request.UpdateGroup;
+import it.asansonne.common.identity.dto.response.Group;
+import it.asansonne.common.identity.jpa.model.GroupModel;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
-import it.asansonne.common.identity.dto.request.CreateGroup;
-import it.asansonne.common.identity.dto.request.FilterGroup;
-import it.asansonne.common.identity.dto.request.UpdateGroup;
-import it.asansonne.common.identity.dto.response.Group;
 import it.asansonne.rest.jpa.identityservice.csr.component.GroupComponent;
 import it.asansonne.rest.jpa.identityservice.csr.service.GroupService;
 import it.asansonne.rest.jpa.identityservice.mapper.GroupMapper;
-import it.asansonne.rest.jpa.identityservice.model.GroupModel;
 import java.security.Principal;
 import java.util.List;
 import java.util.Map;

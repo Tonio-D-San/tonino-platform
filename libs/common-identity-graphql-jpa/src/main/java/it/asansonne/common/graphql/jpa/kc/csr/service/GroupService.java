@@ -1,8 +1,8 @@
 package it.asansonne.common.graphql.jpa.kc.csr.service;
 
-import it.asansonne.common.jpa.service.CrudService;
 import it.asansonne.common.identity.dto.request.FilterGroup;
-import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
+import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.jpa.service.CrudService;
 
 /**
  * The interface Business user component.
