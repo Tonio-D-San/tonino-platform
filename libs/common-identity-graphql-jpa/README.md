@@ -1,0 +1,36 @@
+# common-identity-graphql-jpa
+
+Gestione di utenti e gruppi via GraphQL, con persistenza JPA (PostgreSQL) e sincronizzazione su Keycloak.
+
+## API dei gruppi
+
+La libreria espone già schema e resolver (`GroupGraphQlController`), che delegano a `GroupComponent`.
+
+| Operazione | Tipo | Note |
+| --- | --- | --- |
+| `groupByUuid(uuid)` | query | `NOT_FOUND` se non esiste |
+| `groupByRole(role)` | query | `NOT_FOUND` se non esiste |
+| `groups(filter, page, size, direction)` | query | ricerca paginata, ordinata per `updatedAt` (default 0, 20, `ASC`) |
+| `groupsByIsActive(isActive, page, size, direction)` | query | come sopra |
+| `createGroup(input)` | mutation | crea su Keycloak, poi nel database |
+| `updateGroup(uuid, input)` | mutation | aggiorna database e descrizione su Keycloak |
+| `deleteGroup(uuid, delete)` | mutation | solo con `delete: true` e solo se il gruppo non ha utenti |
+
+Lo schema è in `src/main/resources/graphql/` (`identity-schema.graphql`, `identity-query.graphql`).
+
+## Configurazione richiesta al servizio
+
+Gli schemi stanno in più jar (`common-graphql` e questa libreria) e usano l'estensione `.graphql`. I default di Spring Boot non li trovano, quindi il servizio deve configurare:
+
+```properties
+spring.graphql.schema.locations=classpath*:graphql/**/
+spring.graphql.schema.file-extensions=.graphql
+```
+
+## Sicurezza
+
+I resolver ricevono il `Principal` da Spring Security: una richiesta senza utente autenticato viene rifiutata. L'autenticazione (resource server JWT su Keycloak) la configura il servizio.
+
+## Errori
+
+`GraphQlExceptionResolver` traduce le eccezioni applicative in errori GraphQL: il codice d'errore (es. `error.adms.group.not.found`) è il `message`, e le `extensions` contengono anche argomenti e tipo dell'eccezione.
