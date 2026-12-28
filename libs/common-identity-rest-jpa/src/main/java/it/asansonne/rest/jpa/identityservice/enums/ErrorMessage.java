@@ -9,10 +9,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ErrorMessage {
-  // Not found
-  USER_NOT_FOUND("error.identity.user.not.found"),
-  GROUP_NOT_FOUND("error.identity.group.not.found"),
-
   // Conflict
   GROUP_NOT_EMPTY("error.identity.group.not.empty"),
 

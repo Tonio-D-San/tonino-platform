@@ -1,5 +1,6 @@
 package it.asansonne.rest.jpa.identityservice.csr.component.impl;
 
+import static it.asansonne.common.identity.jpa.enums.ErrorMessage.USER_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,12 +19,12 @@ import it.asansonne.common.identity.dto.request.FilterUser;
 import it.asansonne.common.identity.dto.request.UpdateUser;
 import it.asansonne.common.identity.jpa.model.GroupModel;
 import it.asansonne.common.identity.jpa.model.UserModel;
+import it.asansonne.common.identity.jpa.service.GroupService;
+import it.asansonne.common.identity.jpa.service.UserService;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
 import it.asansonne.common.keycloak.dto.output.KcUser;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
-import it.asansonne.rest.jpa.identityservice.csr.service.GroupService;
-import it.asansonne.rest.jpa.identityservice.csr.service.UserService;
 import it.asansonne.rest.jpa.identityservice.enums.ErrorMessage;
 import it.asansonne.rest.jpa.identityservice.mapper.UserMapper;
 import java.security.Principal;
@@ -209,7 +210,7 @@ class UserComponentImplTest {
     void updateOfMissingUserFailsWithNotFound() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.USER_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(USER_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.updateByUuid(null, uuid, UpdateUser.builder().build()))
           .isInstanceOf(NotFoundException.class);
@@ -246,7 +247,7 @@ class UserComponentImplTest {
     void missingUserFailsWithNotFoundWithoutTouchingKeycloak() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.USER_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(USER_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.deleteByUuid(null, uuid))
           .isInstanceOf(NotFoundException.class);
