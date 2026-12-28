@@ -9,6 +9,7 @@ import it.asansonne.common.core.exception.custom.NotFoundException;
 import it.asansonne.common.keycloak.config.KeycloakClientProperties;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.CreateKcUser;
+import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.dto.output.KcUser;
@@ -76,7 +77,7 @@ public class KcServiceImpl implements KcService {
 
   @Override
   public KcGroup findGroupByUuid(UUID uuid) {
-    String url = UriComponentsBuilder.fromUriString(properties.groupsUrl()).pathSegment(uuid.toString()).toUriString();
+    String url = groupUrl(uuid);
     ResponseEntity<KcGroup> response = restClient.exchange(
         KEYCLOAK,
         url,
@@ -210,35 +211,31 @@ public class KcServiceImpl implements KcService {
   }
 
   @Override
-  public Boolean deleteKcUser(UUID uuid) {
+  public KcGroup updateKcGroup(UUID uuid, UpdateKcGroup request) {
+    String url = groupUrl(uuid);
+    KcGroup existing = findGroupByUuid(uuid);
     ResponseEntity<Void> response = restClient.exchange(
         KEYCLOAK,
-        userUrl(uuid),
-        HttpMethod.DELETE,
-        new HttpEntity<>(headersProvider.build()),
+        url,
+        HttpMethod.PUT,
+        new HttpEntity<>(buildPayload(existing, request), headersProvider.build()),
         Void.class, errorHandler
     );
     if (response.getStatusCode() == HttpStatus.NO_CONTENT) {
-      log.info("Utente eliminato con successo su keycloak");
-      return true;
+      log.info("Gruppo aggiornato con successo su keycloak");
+      return findGroupByUuid(uuid);
     }
-    throw new KeycloakCallException(KEYCLOAK_CALL_ERROR.getCode(), properties.usersUrl(), response.getBody());
+    throw new KeycloakCallException(KEYCLOAK_CALL_ERROR.getCode(), url, response.getBody());
+  }
+
+  @Override
+  public Boolean deleteKcUser(UUID uuid) {
+    return deleteIdempotent(userUrl(uuid), "Utente", uuid);
   }
 
   @Override
   public Boolean deleteKcGroup(UUID uuid) {
-    ResponseEntity<Void> response = restClient.exchange(
-        KEYCLOAK,
-        UriComponentsBuilder.fromUriString(properties.groupsUrl()).pathSegment(uuid.toString()).toUriString(),
-        HttpMethod.DELETE,
-        new HttpEntity<>(headersProvider.build()),
-        Void.class, errorHandler
-    );
-    if (response.getStatusCode() == HttpStatus.NO_CONTENT) {
-      log.info("Gruppo eliminato con successo su keycloak");
-      return true;
-    }
-    throw new KeycloakCallException(KEYCLOAK_CALL_ERROR.getCode(), properties.usersUrl(), response.getBody());
+    return deleteIdempotent(groupUrl(uuid), "Gruppo", uuid);
   }
 
   @Override
@@ -284,6 +281,41 @@ public class KcServiceImpl implements KcService {
         Integer.class, errorHandler
     );
     return response.getBody() != null ? response.getBody() : 0L;
+  }
+
+  /**
+   * DELETE on Keycloak that treats 404 as success: the resource is already gone, so a retry
+   * after a partial failure realigns database and Keycloak.
+   */
+  private Boolean deleteIdempotent(String url, String kind, UUID uuid) {
+    ResponseEntity<Void> response;
+    try {
+      response = restClient.exchange(
+          KEYCLOAK,
+          url,
+          HttpMethod.DELETE,
+          new HttpEntity<>(headersProvider.build()),
+          Void.class, errorHandler
+      );
+    } catch (KeycloakCallException e) {
+      if (e.getStatus() == HttpStatus.NOT_FOUND) {
+        log.warn("{} {} già assente su keycloak: cancellazione considerata riuscita", kind, uuid);
+        return true;
+      }
+      throw e;
+    }
+    if (response.getStatusCode() == HttpStatus.NO_CONTENT) {
+      log.info("{} {} eliminato con successo su keycloak", kind, uuid);
+      return true;
+    }
+    throw new KeycloakCallException(KEYCLOAK_CALL_ERROR.getCode(), url, response.getBody());
+  }
+
+  private String groupUrl(UUID uuid) {
+    return UriComponentsBuilder.fromUriString(properties.groupsUrl())
+        .pathSegment(uuid.toString())
+        .build()
+        .toUriString();
   }
 
   private String userUrl(UUID uuid) {

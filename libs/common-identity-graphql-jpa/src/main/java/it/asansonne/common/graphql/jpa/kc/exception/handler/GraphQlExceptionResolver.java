@@ -3,6 +3,7 @@ package it.asansonne.common.graphql.jpa.kc.exception.handler;
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import graphql.schema.DataFetchingEnvironment;
+import it.asansonne.common.core.enums.ErrorMessage;
 import it.asansonne.common.core.exception.custom.BadRequestException;
 import it.asansonne.common.core.exception.custom.ForbiddenException;
 import it.asansonne.common.core.exception.custom.NotFoundException;
@@ -20,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.graphql.execution.DataFetcherExceptionResolverAdapter;
 import org.springframework.graphql.execution.ErrorType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -57,15 +60,17 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
             .build();
       }
       case KeycloakCallException e -> {
+        // Gli argomenti (URL e risposta di Keycloak) restano nel log, non arrivano al client.
         log.warn("Keycloak call error in GraphQL resolver: code={}, args={}",
             e.getErrorCode(), e.getArgs());
-        return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(),
+        return buildError(env, e.getErrorCode(), new Object[0], e.getClass(),
             ErrorType.INTERNAL_ERROR);
       }
       case IllegalArgumentException e -> {
+        // Il messaggio può venire da librerie interne: al client va solo il codice generico.
         log.warn("Illegal argument in GraphQL resolver", e);
         return GraphqlErrorBuilder.newError(env)
-            .message(e.getMessage())
+            .message(ErrorMessage.BAD_REQUEST.getCode())
             .errorType(ErrorType.BAD_REQUEST)
             .build();
       }
@@ -75,7 +80,7 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
       }
       case ForbiddenException e -> {
         log.warn("GraphQL forbidden: code={}, args={}", e.getErrorCode(), e.getArgs());
-        return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(), ErrorType.BAD_REQUEST);
+        return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(), ErrorType.FORBIDDEN);
       }
       case UnauthorizedException e -> {
         log.warn("Unauthorized access in GraphQL resolver: code={}, args={}",
@@ -93,12 +98,23 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
         return buildError(env, e.getErrorCode(), e.getArgs(), e.getClass(),
             ErrorType.INTERNAL_ERROR);
       }
+      case AuthenticationException e -> {
+        log.warn("GraphQL request without valid authentication: {}", e.getMessage());
+        return buildError(env, ErrorMessage.UNAUTHORIZED_ACCESS.getCode(), new Object[0],
+            e.getClass(), ErrorType.UNAUTHORIZED);
+      }
+      case AccessDeniedException e -> {
+        log.warn("GraphQL access denied: {}", e.getMessage());
+        return buildError(env, ErrorMessage.FORBIDDEN.getCode(), new Object[0], e.getClass(),
+            ErrorType.FORBIDDEN);
+      }
       default -> {
       }
     }
+    // Il dettaglio resta nel log: al client va solo un codice generico.
     log.error("GraphQL internal error", ex);
     return GraphqlErrorBuilder.newError(env)
-        .message("Uncaught exception: " + ex.getMessage() + "\n" + ex.getClass().getName())
+        .message(ErrorMessage.UNCAUGHT_ERROR.getCode())
         .errorType(ErrorType.INTERNAL_ERROR)
         .build();
   }
@@ -111,6 +127,7 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
       ErrorType errorType
   ) {
     return GraphqlErrorBuilder.newError(env)
+        .message(errorCode)
         .extensions(Map.of(
             "path", errorCode,
             "code", args,

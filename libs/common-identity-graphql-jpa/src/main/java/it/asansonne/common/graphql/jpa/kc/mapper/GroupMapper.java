@@ -1,6 +1,5 @@
 package it.asansonne.common.graphql.jpa.kc.mapper;
 
-import static it.asansonne.common.core.enums.ErrorMessage.DTO_NOT_FOUND;
 import static it.asansonne.common.core.enums.ErrorMessage.MODEL_NOT_FOUND;
 import static it.asansonne.common.core.enums.ErrorMessage.NOT_IMPLEMENTED;
 
@@ -13,7 +12,8 @@ import it.asansonne.common.graphql.mapper.OutputMapper;
 import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.identity.dto.response.Group;
-import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
+import it.asansonne.common.identity.jpa.model.GroupModel;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -29,23 +29,13 @@ public class GroupMapper
     implements InputMapper<CreateGroup, UpdateGroup, GroupModel>,
     OutputMapper<GroupModel, Group, OutputPage<Group>> {
 
+  /**
+   * Not supported: uuid and path are assigned by Keycloak, so a group is built
+   * in {@code GroupComponent.create} from the Keycloak group, not from the input.
+   */
   @Override
   public GroupModel toModel(CreateGroup input) {
-    if (input == null) {
-      throw new NotFoundException(DTO_NOT_FOUND.getCode());
-    }
-    log.debug(
-        "Mapping GroupInput: {}"
-            + "\n remember to mapping Organization and Group in the right layer",
-        input
-    );
-    GroupModel group = GroupModel.builder()
-        .role(input.role())
-        .path("") //TODO: cercare una soluzione perché non esiste più path
-        .description(input.description())
-        .build();
-    log.debug("to Group: {}", group.toString());
-    return group;
+    throw new OperationNotAllowedException(NOT_IMPLEMENTED.getCode());
   }
 
   @Override
@@ -67,7 +57,7 @@ public class GroupMapper
         .path(model.getPath())
         .description(model.getDescription())
         .users(
-            model.getUsers().stream()
+            model.getUsers() == null ? List.of() : model.getUsers().stream()
                 .map(bu -> new UserMapper().toLittleDto(bu))
                 .toList())
         .build();

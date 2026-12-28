@@ -1,6 +1,5 @@
 HELP.md
 target/
-.mvn/wrapper/maven-wrapper.properties
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -15,6 +14,7 @@ target/
 
 ### IntelliJ IDEA ###
 .idea
+!.idea/icon.png
 *.iws
 *.iml
 *.ipr
@@ -39,3 +39,10 @@ build/
 
 ### platform ###
 logs
+graphify-out/
+
+# Claude Code: si versiona CLAUDE.md, skills/ e docs/; il resto di .claude/ è locale
+.claude/*
+!.claude/CLAUDE.md
+!.claude/skills/
+!.claude/docs/

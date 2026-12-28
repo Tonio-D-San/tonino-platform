@@ -11,7 +11,7 @@ import it.asansonne.common.graphql.mapper.OutputMapper;
 import it.asansonne.common.identity.dto.request.CreateUser;
 import it.asansonne.common.identity.dto.request.UpdateUser;
 import it.asansonne.common.identity.dto.response.User;
-import it.asansonne.common.graphql.jpa.kc.model.UserModel;
+import it.asansonne.common.identity.jpa.model.UserModel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -64,7 +64,7 @@ public class UserMapper
   @Override
   public User toDto(UserModel model) {
     if (model == null) {
-      throw new NotFoundException(DTO_NOT_FOUND.getCode());
+      throw new NotFoundException(MODEL_NOT_FOUND.getCode());
     }
     log.debug("Mapping Complete User: {}", model);
     User out = User.builder()
