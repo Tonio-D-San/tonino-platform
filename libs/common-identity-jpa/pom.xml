@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>it.asansonne</groupId>
+        <artifactId>platform</artifactId>
+        <version>1.3.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-identity-jpa</artifactId>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- ===== DA QUI: dipendenze aggiunte per E13.1 (persistenza comune di utenti e gruppi) ===== -->
+        <!-- Filtri FilterUser e FilterGroup usati dalle specification -->
+        <dependency>
+            <groupId>it.asansonne</groupId>
+            <artifactId>common-identity-core</artifactId>
+        </dependency>
+        <!-- BaseModel, FindRepository, ModelSpecifications e SpecificationUtils -->
+        <dependency>
+            <groupId>it.asansonne</groupId>
+            <artifactId>common-jpa</artifactId>
+        </dependency>
+        <!-- @EntityScan dell'autoconfigurazione -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-persistence</artifactId>
+        </dependency>
+
+        <!-- ===== DA QUI: dipendenze aggiunte per E13.3 (sincronizzazione con Keycloak) ===== -->
+        <!-- KcComponent: creazione, modifica e cancellazione di utenti e gruppi su Keycloak -->
+        <dependency>
+            <groupId>it.asansonne</groupId>
+            <artifactId>common-keycloak</artifactId>
+        </dependency>
+    </dependencies>
+</project>
