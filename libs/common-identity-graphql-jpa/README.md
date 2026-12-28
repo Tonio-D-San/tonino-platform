@@ -2,6 +2,10 @@
 
 Gestione di utenti e gruppi via GraphQL, con persistenza JPA (PostgreSQL) e sincronizzazione su Keycloak.
 
+## Attivazione
+
+Basta la dipendenza: `CommonIdentityGraphQlJpaAutoConfiguration` (registrata in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) attiva componenti, entità e repository di utenti e gruppi, resolver GraphQL compresi. Il servizio non deve fare la scansione dei package della libreria.
+
 ## API dei gruppi
 
 La libreria espone già schema e resolver (`GroupGraphQlController`), che delegano a `GroupComponent`.
@@ -43,8 +47,8 @@ spring.graphql.schema.file-extensions=.graphql
 
 ## Sicurezza
 
-I resolver ricevono il `Principal` da Spring Security. Una richiesta senza utente autenticato risponde con `UNAUTHORIZED` (`error.common.auth.authentication.failed`); un accesso negato (`AccessDeniedException`) con `FORBIDDEN` (`error.common.forbidden.access`). L'autenticazione (resource server JWT su Keycloak) la configura il servizio.
+I resolver ricevono il `Principal` da Spring Security. Una richiesta senza utente autenticato risponde con `UNAUTHORIZED` (`error.common.auth.authentication.failed`); un accesso negato (`AccessDeniedException`) con `FORBIDDEN` (`error.common.forbidden.access`). Anche la `ForbiddenException` applicativa risponde con `FORBIDDEN`, con il suo codice d'errore. L'autenticazione (resource server JWT su Keycloak) la configura il servizio.
 
 ## Errori
 
-`GraphQlExceptionResolver` traduce le eccezioni applicative in errori GraphQL: il codice d'errore (es. `error.adms.group.not.found`) è il `message`, e le `extensions` contengono anche argomenti e tipo dell'eccezione.
+`GraphQlExceptionResolver` traduce le eccezioni applicative in errori GraphQL: il codice d'errore (es. `error.adms.group.not.found`) è il `message`, e le `extensions` contengono anche argomenti e tipo dell'eccezione. Le eccezioni non previste rispondono con `INTERNAL_ERROR` e il codice generico `error.common.uncaught`, senza dettagli: il dettaglio resta nel log. Anche gli errori di Keycloak (`KeycloakCallException`) arrivano senza argomenti, cioè senza URL né risposta di Keycloak, e le `IllegalArgumentException` rispondono con `BAD_REQUEST` e il codice generico `error.common.bad.request`.
