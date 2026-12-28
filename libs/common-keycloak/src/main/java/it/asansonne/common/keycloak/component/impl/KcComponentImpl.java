@@ -34,6 +34,11 @@ public class KcComponentImpl implements KcComponent {
     return service.findByEmail(email);
   }
 
+  /**
+   * Creates the user and adds it to its group. If the group cannot be joined, the user is
+   * removed; if the removal fails too, its error is attached to the group one, which is the
+   * one rethrown.
+   */
   @Override
   public KcUser createKcUser(CreateKcUser user) {
     KcUser kcUser = service.createKcUser(user);
@@ -42,10 +47,20 @@ public class KcComponentImpl implements KcComponent {
     } catch (KeycloakCallException ex) {
       log.error("Errore durante l'aggiunta dell'utente {} al gruppo {} su keycloak",
           kcUser.email(), user.groupUuid(), ex);
-      this.deleteKcUser(kcUser.id());
+      removeUser(kcUser.id(), ex);
       throw ex;
     }
     return kcUser;
+  }
+
+  private void removeUser(UUID uuid, KeycloakCallException originalError) {
+    try {
+      service.deleteKcUser(uuid);
+    } catch (RuntimeException removalError) {
+      log.error("Utente {} rimasto su keycloak senza gruppo: rimozione non riuscita", uuid,
+          removalError);
+      originalError.addSuppressed(removalError);
+    }
   }
 
   @Override

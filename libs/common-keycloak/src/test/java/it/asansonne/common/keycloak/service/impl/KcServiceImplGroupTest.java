@@ -10,12 +10,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import it.asansonne.common.keycloak.config.KeycloakClientProperties;
+import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import it.asansonne.common.keycloak.utils.AdminRestHeadersProvider;
 import it.asansonne.common.rest.exception.handler.RestErrorHandler;
 import it.asansonne.common.rest.executor.RestClientExecutor;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -140,6 +142,45 @@ class KcServiceImplGroupTest {
 
     assertThatThrownBy(() -> service.updateKcGroup(uuid, UpdateKcGroup.builder().build()))
         .isInstanceOf(KeycloakCallException.class);
+  }
+
+
+  @Test
+  void childGroupIsCreatedUnderItsParent() {
+    var parent = UUID.randomUUID();
+    var child = kcGroup(UUID.randomUUID(), "editor", Map.of());
+    var childrenUrl = groupUrl(parent) + "/children";
+    when(restClient.exchange(eq(KEYCLOAK), eq(childrenUrl), eq(HttpMethod.POST), any(),
+        eq(Void.class), any()))
+        .thenReturn(ResponseEntity.created(URI.create(groupUrl(child.id()))).build());
+    when(restClient.exchange(eq(KEYCLOAK), eq(groupUrl(child.id())), eq(HttpMethod.GET), any(),
+        eq(KcGroup.class), any())).thenReturn(ResponseEntity.ok(child));
+
+    var created = service.createKcGroup(
+        CreateKcGroup.builder().name("editor").parentId(parent).build());
+
+    assertThat(created).isSameAs(child);
+  }
+
+  @Test
+  void listsAllGroupsWithTheirDetails() {
+    var group = kcGroup(UUID.randomUUID(), "admin", Map.of());
+    when(properties.adminUrl()).thenReturn("http://keycloak/admin/realms/tonino");
+    when(restClient.exchange(eq(KEYCLOAK),
+        eq("http://keycloak/admin/realms/tonino/groups?briefRepresentation=false"),
+        eq(HttpMethod.GET), any(), eq(KcGroup[].class), any()))
+        .thenReturn(ResponseEntity.ok(new KcGroup[] {group}));
+
+    assertThat(service.findAllGroups()).containsExactly(group);
+  }
+
+  @Test
+  void noGroupsIsAnEmptyList() {
+    when(properties.adminUrl()).thenReturn("http://keycloak/admin/realms/tonino");
+    when(restClient.exchange(eq(KEYCLOAK), any(), eq(HttpMethod.GET), any(),
+        eq(KcGroup[].class), any())).thenReturn(ResponseEntity.noContent().build());
+
+    assertThat(service.findAllGroups()).isEmpty();
   }
 
   private String groupUrl(UUID uuid) {
