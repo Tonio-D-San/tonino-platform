@@ -12,7 +12,7 @@ import it.asansonne.common.graphql.mapper.OutputMapper;
 import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.identity.dto.response.Group;
-import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
+import it.asansonne.common.identity.jpa.model.GroupModel;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
