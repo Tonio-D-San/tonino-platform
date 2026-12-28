@@ -2,6 +2,10 @@
 
 Gestione di utenti e gruppi via GraphQL, con persistenza JPA (PostgreSQL) e sincronizzazione su Keycloak.
 
+## Attivazione
+
+Basta la dipendenza: `CommonIdentityGraphQlJpaAutoConfiguration` (registrata in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) attiva componenti, entità e repository di utenti e gruppi, resolver GraphQL compresi. Il servizio non deve fare la scansione dei package della libreria.
+
 ## API dei gruppi
 
 La libreria espone già schema e resolver (`GroupGraphQlController`), che delegano a `GroupComponent`.
