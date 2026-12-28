@@ -44,6 +44,12 @@
             <artifactId>spring-boot-starter-graphql-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- ===== DA QUI: dipendenze aggiunte per E3.1 (autoconfigurazione) ===== -->
+        <!-- @EntityScan dell'autoconfigurazione, come in common-identity-rest-jpa -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-persistence</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

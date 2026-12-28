@@ -97,6 +97,10 @@ Label: `type:epic`, `area:common-identity` · Milestone: 1.3.0
 - **E3.2 – Valutare l'estrazione del codice JPA comune** (`type:task`)
   Repository, specification, model e servizi sono duplicati tra le varianti REST e GraphQL. Valutare un modulo comune (es. `common-identity-jpa`).
   Accettazione: decisione documentata; se positiva, nuova epica.
+- **E3.3 – ForbiddenException come FORBIDDEN negli errori GraphQL** (`type:task`)
+  Oggi `GraphQlExceptionResolver` la traduce in `BAD_REQUEST`. Accettazione: `FORBIDDEN` in GraphQL e `403` in REST, con test.
+- **E3.4 – Errore GraphQL di fallback senza dettagli interni** (`type:task`)
+  Oggi il fallback risponde con `Uncaught exception: <messaggio>` e la classe. Accettazione: codice generico senza dettagli, GraphQL e REST; il dettaglio resta nel log.
 
 ### E4 – Test delle librerie di base
 Label: `type:epic` · Milestone: 1.3.0
