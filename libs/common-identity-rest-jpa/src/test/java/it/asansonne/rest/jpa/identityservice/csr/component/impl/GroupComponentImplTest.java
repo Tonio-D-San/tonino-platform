@@ -18,6 +18,7 @@ import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.keycloak.component.KcComponent;
+import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
 import it.asansonne.common.keycloak.dto.output.KcGroup;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
 import it.asansonne.rest.jpa.identityservice.csr.service.GroupService;
@@ -82,16 +83,49 @@ class GroupComponentImplTest {
     }
 
     @Test
-    void updateOnlyTouchesTheDatabase() {
-      // La sincronizzazione della descrizione su Keycloak arriva con E1.4.
+    void newDescriptionIsSentToKeycloakAfterTheDatabase() {
+      // Sostituisce updateOnlyTouchesTheDatabase: con E1.4 la descrizione va anche su Keycloak.
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
       when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
 
       component.updateByUuid(null, uuid, UpdateGroup.builder().description("Nuova").build());
 
-      verify(kcComponent, never()).deleteKcGroup(any());
-      verify(kcComponent, never()).createKcGroup(any());
+      var order = inOrder(service, kcComponent);
+      order.verify(service).update(eq(null), any());
+      order.verify(kcComponent).updateKcGroup(uuid, UpdateKcGroup.builder()
+          .attributes(Map.of(KcGroup.DESCRIPTION, List.of("Nuova"))).build());
+    }
+
+    @Test
+    void updateWithoutDescriptionDoesNotCallKeycloak() {
+      var uuid = UUID.randomUUID();
+      when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
+      when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+
+      component.updateByUuid(null, uuid, UpdateGroup.builder().build());
+
+      verify(kcComponent, never()).updateKcGroup(any(), any());
+    }
+
+    @Test
+    void keycloakFailureOnUpdatePropagatesSoTheDatabaseUpdateRollsBack() {
+      var uuid = UUID.randomUUID();
+      var keycloakError = new KeycloakCallException("error.keycloak.call");
+      when(service.findByUuid(null, uuid)).thenReturn(groupModel(uuid, "admin", "Vecchia"));
+      when(service.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+      when(kcComponent.updateKcGroup(eq(uuid), any())).thenThrow(keycloakError);
+
+      assertThatThrownBy(() -> component.updateByUuid(null, uuid,
+          UpdateGroup.builder().description("Nuova").build())).isSameAs(keycloakError);
+    }
+
+    @Test
+    void updateRunsInADatabaseTransaction() throws NoSuchMethodException {
+      var method = GroupComponentImpl.class.getMethod("updateByUuid",
+          java.security.Principal.class, UUID.class, UpdateGroup.class);
+
+      assertThat(method.getAnnotation(Transactional.class)).isNotNull();
     }
   }
 
