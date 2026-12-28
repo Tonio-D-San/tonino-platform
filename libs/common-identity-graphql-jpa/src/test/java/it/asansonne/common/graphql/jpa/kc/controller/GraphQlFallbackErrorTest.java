@@ -3,7 +3,6 @@ package it.asansonne.common.graphql.jpa.kc.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
-import it.asansonne.common.graphql.conf.GraphQlConf;
 import it.asansonne.common.graphql.jpa.kc.csr.component.GroupComponent;
 import it.asansonne.common.graphql.jpa.kc.exception.handler.GraphQlExceptionResolver;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
@@ -33,7 +32,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         "spring.graphql.schema.file-extensions=.graphql"
     }
 )
-@Import({GraphQlConf.class, GraphQlExceptionResolver.class})
+@Import(GraphQlExceptionResolver.class)
 class GraphQlFallbackErrorTest {
 
   @Autowired
