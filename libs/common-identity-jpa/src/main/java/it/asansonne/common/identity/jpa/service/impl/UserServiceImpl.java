@@ -1,35 +1,29 @@
-package it.asansonne.rest.jpa.identityservice.csr.service.impl;
+package it.asansonne.common.identity.jpa.service.impl;
 
-import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.USER_NOT_FOUND;
+import static it.asansonne.common.identity.jpa.enums.ErrorMessage.USER_NOT_FOUND;
 
 import it.asansonne.common.core.exception.custom.NotFoundException;
 import it.asansonne.common.identity.dto.request.FilterUser;
 import it.asansonne.common.identity.jpa.model.UserModel;
 import it.asansonne.common.identity.jpa.repository.UserRepository;
 import it.asansonne.common.identity.jpa.repository.specification.UserSpecifications;
-import it.asansonne.rest.jpa.identityservice.csr.service.UserService;
+import it.asansonne.common.identity.jpa.service.UserService;
 import java.security.Principal;
 import java.util.UUID;
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-/**
- * The type of Business user service.
- */
-@Slf4j
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-
   private final UserRepository repository;
   private final UserSpecifications specifications;
 
   @Override
   public UserModel me(Principal principal) {
-    return this.findByUuid(UUID.fromString(principal.getName()));
+    return findByUuid(principal, UUID.fromString(principal.getName()));
   }
 
   @Override
@@ -51,20 +45,9 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public UserModel create(Principal principal, UserModel model) {
-    return repository.saveAndFlush(model);
-  }
-
-  @Override
-  public Boolean deleteByUuid(Principal principal, UserModel model) {
-    repository.delete(model);
-    repository.flush();
-    return true;
-  }
-
-  @Override
   public UserModel findByUuid(Principal principal, UUID uuid) {
-    return this.findByUuid(uuid);
+    return repository.findByUuid(uuid)
+        .orElseThrow(() -> new NotFoundException(USER_NOT_FOUND.getCode(), uuid.toString()));
   }
 
   @Override
@@ -77,13 +60,29 @@ public class UserServiceImpl implements UserService {
     return repository.findAll(specifications.withFilter(filter), pageable);
   }
 
+  /**
+   * Saves and flushes, so constraint errors surface while Keycloak can still be compensated.
+   */
   @Override
-  public UserModel update(Principal principal, UserModel model) {
+  public UserModel create(Principal principal, UserModel model) {
     return repository.saveAndFlush(model);
   }
 
-  private UserModel findByUuid(UUID uuid) {
-    return repository.findByUuid(uuid)
-        .orElseThrow(() -> new NotFoundException(USER_NOT_FOUND.getCode(), uuid.toString()));
+  @Override
+  public UserModel update(Principal principal, UserModel model) {
+    if (!repository.existsByUuid(model.getUuid())) {
+      throw new NotFoundException(USER_NOT_FOUND.getCode(), model.getUuid().toString());
+    }
+    return repository.saveAndFlush(model);
+  }
+
+  /**
+   * Deletes and flushes, so constraint errors surface before the call to Keycloak.
+   */
+  @Override
+  public Boolean deleteByUuid(Principal principal, UserModel model) {
+    repository.delete(model);
+    repository.flush();
+    return true;
   }
 }

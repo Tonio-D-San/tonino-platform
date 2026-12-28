@@ -1,21 +1,19 @@
-package it.asansonne.common.graphql.jpa.kc.csr.service;
+package it.asansonne.common.identity.jpa.service;
 
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.jpa.model.GroupModel;
 import it.asansonne.common.jpa.service.CrudService;
+import java.security.Principal;
 
 /**
- * The interface Business user component.
+ * Persistence operations on groups.
  */
 public interface GroupService extends CrudService<GroupModel, FilterGroup> {
+  GroupModel findByRole(Principal principal, String role);
 
-  /**
-   * Group by name group.
-   *
-   * @param name the name
-   * @return the group
-   */
-  GroupModel findByRole(String name);
+  GroupModel findByPath(Principal principal, String path);
+
+  GroupModel findByDescription(Principal principal, String description);
 
   /**
    * Tells whether the group has at least one user.
@@ -24,5 +22,4 @@ public interface GroupService extends CrudService<GroupModel, FilterGroup> {
    * @return true if the group has users
    */
   boolean hasUsers(GroupModel model);
-
 }

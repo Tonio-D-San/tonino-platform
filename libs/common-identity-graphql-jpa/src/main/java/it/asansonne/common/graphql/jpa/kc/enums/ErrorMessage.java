@@ -10,8 +10,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ErrorMessage {
   // Not found
-  USER_NOT_FOUND("error.adms.user.not.found"),
-  GROUP_NOT_FOUND("error.adms.group.not.found"),
   URL_NOT_FOUND("error.adms.url.not.found"),
 
   // Conflict / Duplicate / Data integrity

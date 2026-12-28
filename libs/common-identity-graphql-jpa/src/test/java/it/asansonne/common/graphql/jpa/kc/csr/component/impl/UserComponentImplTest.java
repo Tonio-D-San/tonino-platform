@@ -1,5 +1,7 @@
 package it.asansonne.common.graphql.jpa.kc.csr.component.impl;
 
+import static it.asansonne.common.identity.jpa.enums.ErrorMessage.GROUP_NOT_FOUND;
+import static it.asansonne.common.identity.jpa.enums.ErrorMessage.USER_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,8 +15,6 @@ import static org.mockito.Mockito.when;
 
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.jpa.kc.csr.service.GroupService;
-import it.asansonne.common.graphql.jpa.kc.csr.service.UserService;
 import it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage;
 import it.asansonne.common.graphql.jpa.kc.mapper.UserMapper;
 import it.asansonne.common.identity.dto.request.CreateUser;
@@ -22,6 +22,8 @@ import it.asansonne.common.identity.dto.request.FilterUser;
 import it.asansonne.common.identity.dto.request.UpdateUser;
 import it.asansonne.common.identity.jpa.model.GroupModel;
 import it.asansonne.common.identity.jpa.model.UserModel;
+import it.asansonne.common.identity.jpa.service.GroupService;
+import it.asansonne.common.identity.jpa.service.UserService;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
 import it.asansonne.common.keycloak.dto.output.KcUser;
@@ -50,7 +52,7 @@ class UserComponentImplTest {
 
     @Test
     void findsUserByEmail() {
-      when(service.userByEmail(null, "ada@example.com")).thenReturn(user("ada@example.com"));
+      when(service.findByEmail(null, "ada@example.com")).thenReturn(user("ada@example.com"));
 
       assertThat(component.userByEmail(null, "ada@example.com").email())
           .isEqualTo("ada@example.com");
@@ -99,7 +101,7 @@ class UserComponentImplTest {
     void createsUserOnKeycloakInTheGroupAndSavesItInTheDatabase() {
       var group = group();
       var kcUser = kcUser("ada@example.com");
-      when(groupService.findByRole("editor")).thenReturn(group);
+      when(groupService.findByRole(null, "editor")).thenReturn(group);
       when(kcComponent.createKcUser(any())).thenReturn(kcUser);
       when(service.create(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
 
@@ -117,7 +119,7 @@ class UserComponentImplTest {
     @Test
     void duplicateEmailRemovesTheKeycloakUserAndKeepsTheSpecificError() {
       var kcUser = kcUser("ada@example.com");
-      when(groupService.findByRole("editor")).thenReturn(group());
+      when(groupService.findByRole(null, "editor")).thenReturn(group());
       when(kcComponent.createKcUser(any())).thenReturn(kcUser);
       when(service.create(any(), any())).thenThrow(new DataIntegrityViolationException(
           "duplicate",
@@ -131,7 +133,7 @@ class UserComponentImplTest {
 
     @Test
     void missingPhoneNumberKeepsTheSpecificError() {
-      when(groupService.findByRole("editor")).thenReturn(group());
+      when(groupService.findByRole(null, "editor")).thenReturn(group());
       when(kcComponent.createKcUser(any())).thenReturn(kcUser("ada@example.com"));
       when(service.create(any(), any())).thenThrow(new DataIntegrityViolationException(
           "null", new SQLException("null value in column phone_number violates not-null")));
@@ -145,7 +147,7 @@ class UserComponentImplTest {
     void anyDatabaseErrorRemovesTheKeycloakUserAndRethrows() {
       var kcUser = kcUser("ada@example.com");
       var databaseDown = new IllegalStateException("database down");
-      when(groupService.findByRole("editor")).thenReturn(group());
+      when(groupService.findByRole(null, "editor")).thenReturn(group());
       when(kcComponent.createKcUser(any())).thenReturn(kcUser);
       when(service.create(any(), any())).thenThrow(databaseDown);
 
@@ -158,7 +160,7 @@ class UserComponentImplTest {
       var kcUser = kcUser("ada@example.com");
       var databaseDown = new IllegalStateException("database down");
       var keycloakDown = new KeycloakCallException("error.keycloak.call");
-      when(groupService.findByRole("editor")).thenReturn(group());
+      when(groupService.findByRole(null, "editor")).thenReturn(group());
       when(kcComponent.createKcUser(any())).thenReturn(kcUser);
       when(service.create(any(), any())).thenThrow(databaseDown);
       doThrow(keycloakDown).when(kcComponent).deleteKcUser(kcUser.id());
@@ -170,8 +172,8 @@ class UserComponentImplTest {
 
     @Test
     void unknownRoleFailsBeforeTouchingKeycloak() {
-      when(groupService.findByRole("editor"))
-          .thenThrow(new NotFoundException(ErrorMessage.GROUP_NOT_FOUND.getCode()));
+      when(groupService.findByRole(null, "editor"))
+          .thenThrow(new NotFoundException(GROUP_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.create(null, createUser()))
           .isInstanceOf(NotFoundException.class);
@@ -269,7 +271,7 @@ class UserComponentImplTest {
     void updateOfMissingUserFailsWithNotFound() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.USER_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(USER_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.updateByUuid(null, uuid, UpdateUser.builder().build()))
           .isInstanceOf(NotFoundException.class);
@@ -307,7 +309,7 @@ class UserComponentImplTest {
     void missingUserFailsWithNotFoundWithoutTouchingKeycloak() {
       var uuid = UUID.randomUUID();
       when(service.findByUuid(null, uuid))
-          .thenThrow(new NotFoundException(ErrorMessage.USER_NOT_FOUND.getCode()));
+          .thenThrow(new NotFoundException(USER_NOT_FOUND.getCode()));
 
       assertThatThrownBy(() -> component.deleteByUuid(null, uuid))
           .isInstanceOf(NotFoundException.class);
