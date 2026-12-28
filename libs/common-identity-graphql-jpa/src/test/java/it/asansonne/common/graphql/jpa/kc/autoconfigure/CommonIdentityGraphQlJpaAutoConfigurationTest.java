@@ -6,7 +6,6 @@ import it.asansonne.common.graphql.jpa.kc.controller.GroupGraphQlController;
 import it.asansonne.common.graphql.jpa.kc.controller.UserGraphQlController;
 import it.asansonne.common.graphql.jpa.kc.csr.component.impl.GroupComponentImpl;
 import it.asansonne.common.graphql.jpa.kc.csr.component.impl.UserComponentImpl;
-import it.asansonne.common.graphql.jpa.kc.csr.service.impl.UserServiceImpl;
 import it.asansonne.common.graphql.jpa.kc.exception.handler.GraphQlExceptionResolver;
 import it.asansonne.common.graphql.jpa.kc.mapper.UserMapper;
 import it.asansonne.common.identity.jpa.autoconfigure.CommonIdentityJpaAutoConfiguration;
@@ -40,7 +39,7 @@ class CommonIdentityGraphQlJpaAutoConfigurationTest {
 
     assertThat(scan).isNotNull();
     assertThat(List.of(GroupGraphQlController.class, UserGraphQlController.class,
-        GroupComponentImpl.class, UserComponentImpl.class, UserServiceImpl.class,
+        GroupComponentImpl.class, UserComponentImpl.class,
         UserMapper.class, GraphQlExceptionResolver.class))
         .allSatisfy(type -> assertThat(type.getPackageName())
             .startsWith(packagesOf(scan.basePackageClasses()).getFirst()));

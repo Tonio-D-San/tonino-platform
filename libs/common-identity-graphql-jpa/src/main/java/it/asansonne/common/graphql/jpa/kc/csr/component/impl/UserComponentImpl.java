@@ -8,8 +8,6 @@ import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.USER_PHONE_R
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.graphql.dto.page.OutputPage;
 import it.asansonne.common.graphql.jpa.kc.csr.component.UserComponent;
-import it.asansonne.common.graphql.jpa.kc.csr.service.GroupService;
-import it.asansonne.common.graphql.jpa.kc.csr.service.UserService;
 import it.asansonne.common.graphql.jpa.kc.mapper.UserMapper;
 import it.asansonne.common.identity.dto.request.CreateUser;
 import it.asansonne.common.identity.dto.request.FilterUser;
@@ -17,6 +15,8 @@ import it.asansonne.common.identity.dto.request.UpdateUser;
 import it.asansonne.common.identity.dto.response.User;
 import it.asansonne.common.identity.jpa.model.GroupModel;
 import it.asansonne.common.identity.jpa.model.UserModel;
+import it.asansonne.common.identity.jpa.service.GroupService;
+import it.asansonne.common.identity.jpa.service.UserService;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcUser;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
@@ -46,7 +46,7 @@ public class UserComponentImpl implements UserComponent {
 
   @Override
   public User userByEmail(Principal principal, String email) {
-    return mapper.toDto(service.userByEmail(principal, email));
+    return mapper.toDto(service.findByEmail(principal, email));
   }
 
   /**
@@ -55,7 +55,7 @@ public class UserComponentImpl implements UserComponent {
    */
   @Override
   public User create(Principal principal, CreateUser input) {
-    GroupModel group = groupService.findByRole(input.role());
+    GroupModel group = groupService.findByRole(principal, input.role());
     KcUser kcUser = kcComponent.createKcUser(
         CreateKcUser.builder()
             .name(input.name())

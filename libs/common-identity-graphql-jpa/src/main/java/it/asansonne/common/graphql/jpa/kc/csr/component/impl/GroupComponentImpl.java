@@ -9,13 +9,13 @@ import it.asansonne.common.core.exception.custom.ConflictException;
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
 import it.asansonne.common.graphql.dto.page.OutputPage;
 import it.asansonne.common.graphql.jpa.kc.csr.component.GroupComponent;
-import it.asansonne.common.graphql.jpa.kc.csr.service.GroupService;
 import it.asansonne.common.graphql.jpa.kc.mapper.GroupMapper;
 import it.asansonne.common.identity.dto.request.CreateGroup;
 import it.asansonne.common.identity.dto.request.FilterGroup;
 import it.asansonne.common.identity.dto.request.UpdateGroup;
 import it.asansonne.common.identity.dto.response.Group;
 import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.service.GroupService;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcGroup;
 import it.asansonne.common.keycloak.dto.input.UpdateKcGroup;
@@ -47,7 +47,7 @@ public class GroupComponentImpl implements GroupComponent {
   @Override
   public Group findByRole(String name) {
     log.debug("Searching for group with role {}", name);
-    return mapper.toDto(service.findByRole(name));
+    return mapper.toDto(service.findByRole(null, name));
   }
 
   /**
