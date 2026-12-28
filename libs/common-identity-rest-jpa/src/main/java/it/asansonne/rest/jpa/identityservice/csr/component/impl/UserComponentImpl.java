@@ -6,21 +6,21 @@ import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.USER_DATA
 import static it.asansonne.rest.jpa.identityservice.enums.ErrorMessage.USER_PHONE_REQUIRED;
 
 import it.asansonne.common.core.exception.custom.DataIntegrityException;
+import it.asansonne.common.identity.dto.request.CreateUser;
+import it.asansonne.common.identity.dto.request.FilterUser;
+import it.asansonne.common.identity.dto.request.UpdateUser;
+import it.asansonne.common.identity.dto.response.User;
+import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.model.UserModel;
 import it.asansonne.common.keycloak.component.KcComponent;
 import it.asansonne.common.keycloak.dto.input.CreateKcUser;
 import it.asansonne.common.keycloak.dto.input.UpdateKcUser;
 import it.asansonne.common.keycloak.dto.output.KcUser;
 import it.asansonne.common.keycloak.exception.KeycloakCallException;
-import it.asansonne.common.identity.dto.request.CreateUser;
-import it.asansonne.common.identity.dto.request.FilterUser;
-import it.asansonne.common.identity.dto.request.UpdateUser;
-import it.asansonne.common.identity.dto.response.User;
 import it.asansonne.rest.jpa.identityservice.csr.component.UserComponent;
 import it.asansonne.rest.jpa.identityservice.csr.service.GroupService;
 import it.asansonne.rest.jpa.identityservice.csr.service.UserService;
 import it.asansonne.rest.jpa.identityservice.mapper.UserMapper;
-import it.asansonne.rest.jpa.identityservice.model.GroupModel;
-import it.asansonne.rest.jpa.identityservice.model.UserModel;
 import java.security.Principal;
 import java.util.Objects;
 import java.util.UUID;
