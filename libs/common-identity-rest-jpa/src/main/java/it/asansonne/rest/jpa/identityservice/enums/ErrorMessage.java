@@ -9,20 +9,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ErrorMessage {
-  // Conflict
-  GROUP_NOT_EMPTY("error.identity.group.not.empty"),
-
   // Duplicate
-  EMAIL_DUPLICATE("error.identity.email.duplicate"),
-  FISCAL_CODE_DUPLICATE("error.identity.fiscalcode.duplicate"),
-  GROUP_ROLE_DUPLICATE("error.identity.group.role.duplicate"),
-  USER_PHONE_REQUIRED("error.identity.user.phone.required"),
-  USER_DATA_INTEGRITY("error.identity.user.data.integrity"),
-  GROUP_DATA_INTEGRITY("error.identity.group.data.integrity"),
-
-  // Keycloak
-  KEYCLOAK_DELETE_USER_ERROR("error.identity.keycloak.delete.user"),
-  KEYCLOAK_DELETE_GROUP_ERROR("error.identity.keycloak.delete.group");
+  FISCAL_CODE_DUPLICATE("error.identity.fiscalcode.duplicate");
 
   private final String code;
 
