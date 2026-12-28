@@ -3,11 +3,11 @@ package it.asansonne.common.graphql.jpa.kc.csr.service.impl;
 import static it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage.GROUP_NOT_FOUND;
 
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.jpa.kc.csr.repository.GroupRepository;
-import it.asansonne.common.graphql.jpa.kc.csr.repository.specification.GroupSpecifications;
 import it.asansonne.common.graphql.jpa.kc.csr.service.GroupService;
 import it.asansonne.common.identity.dto.request.FilterGroup;
-import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
+import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.repository.GroupRepository;
+import it.asansonne.common.identity.jpa.repository.specification.GroupSpecifications;
 import java.security.Principal;
 import java.util.UUID;
 import lombok.AllArgsConstructor;

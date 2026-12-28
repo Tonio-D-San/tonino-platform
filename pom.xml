@@ -28,6 +28,8 @@
         <module>libs/common-graphql</module>
         <module>libs/common-keycloak</module>
         <module>libs/common-identity-core</module>
+        <!-- ===== DA QUI: moduli aggiunti per E13.1 ===== -->
+        <module>libs/common-identity-jpa</module>
         <module>libs/common-identity-graphql-jpa</module>
         <module>libs/common-identity-rest-jpa</module>
     </modules>
@@ -142,6 +144,12 @@
             <dependency>
                 <groupId>${project.groupId}</groupId>
                 <artifactId>common-identity-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- ===== DA QUI: moduli interni aggiunti per E13.1 ===== -->
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>common-identity-jpa</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

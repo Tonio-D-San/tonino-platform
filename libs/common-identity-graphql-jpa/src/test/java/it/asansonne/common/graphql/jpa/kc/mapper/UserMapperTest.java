@@ -5,10 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import it.asansonne.common.core.enums.ErrorMessage;
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.jpa.kc.model.GroupModel;
-import it.asansonne.common.graphql.jpa.kc.model.UserModel;
 import it.asansonne.common.identity.dto.request.CreateUser;
 import it.asansonne.common.identity.dto.request.UpdateUser;
+import it.asansonne.common.identity.jpa.model.GroupModel;
+import it.asansonne.common.identity.jpa.model.UserModel;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

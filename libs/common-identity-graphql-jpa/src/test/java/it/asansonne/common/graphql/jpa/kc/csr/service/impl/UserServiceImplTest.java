@@ -7,12 +7,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import it.asansonne.common.core.exception.custom.NotFoundException;
-import it.asansonne.common.graphql.jpa.kc.csr.repository.UserRepository;
-import it.asansonne.common.graphql.jpa.kc.csr.repository.specification.UserSpecifications;
 import it.asansonne.common.graphql.jpa.kc.csr.service.UserService;
 import it.asansonne.common.graphql.jpa.kc.enums.ErrorMessage;
-import it.asansonne.common.graphql.jpa.kc.model.UserModel;
 import it.asansonne.common.identity.dto.request.FilterUser;
+import it.asansonne.common.identity.jpa.model.UserModel;
+import it.asansonne.common.identity.jpa.repository.UserRepository;
+import it.asansonne.common.identity.jpa.repository.specification.UserSpecifications;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
