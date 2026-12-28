@@ -121,6 +121,9 @@ Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 - **E6.5 – Controllo del collegamento PR → issue** (`type:task`)
   Un workflow su `pull_request` (eventi `opened`, `edited`, `synchronize`) fallisce se il testo della PR non contiene `Closes #<numero>`. Nato dalla PR #7, rimasta con `Closes #` senza numero e quindi non collegata alla #5.
   Accettazione: una PR senza `Closes #<numero>` ha il check rosso; con il numero è verde. Il check è tra quelli obbligatori di E6.4.
+- **E6.6 – Chiudere in automatico le issue dei task al merge sull'epica** (`type:task`, milestone 1.3.0)
+  Workflow su `pull_request` `closed` (merged) verso `epic/**` e `main`: chiude le issue citate con `Closes|Fixes|Resolves #n`. Solo `GITHUB_TOKEN` con `issues: write`, nessun checkout.
+  Accettazione: al merge di una PR task → `epic/*` la issue citata si chiude da sola; le PR verso `develop` restano alla chiusura nativa di GitHub.
 
 ### E7 – Test di integrazione
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
