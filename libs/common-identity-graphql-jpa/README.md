@@ -51,4 +51,4 @@ I resolver ricevono il `Principal` da Spring Security. Una richiesta senza utent
 
 ## Errori
 
-`GraphQlExceptionResolver` traduce le eccezioni applicative in errori GraphQL: il codice d'errore (es. `error.adms.group.not.found`) è il `message`, e le `extensions` contengono anche argomenti e tipo dell'eccezione.
+`GraphQlExceptionResolver` traduce le eccezioni applicative in errori GraphQL: il codice d'errore (es. `error.adms.group.not.found`) è il `message`, e le `extensions` contengono anche argomenti e tipo dell'eccezione. Le eccezioni non previste rispondono con `INTERNAL_ERROR` e il codice generico `error.common.uncaught`, senza dettagli: il dettaglio resta nel log.
