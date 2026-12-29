@@ -32,6 +32,20 @@ Il comando crea le risorse mancanti e aggiorna le impostazioni gestite dei quatt
 
 Se si cambiano gli ID, vengono creati nuovi client: i precedenti non vengono rinominati o rimossi automaticamente. `FRONTEND_URL` e `APPLICATION_URL` devono essere URL senza slash finale, query o fragment; per un frontend separato aggiornare anche CORS nell'applicazione.
 
+## Utente di sviluppo
+
+Il template non crea utenti con password: il repository e' pubblico, quindi una password scritta qui sarebbe nota a tutti. Dopo il primo avvio, creare l'utente di sviluppo dalla console di amministrazione di Keycloak:
+
+1. Accedere alla console (`<KEYCLOAK_PUBLIC_URL>/admin`) con l'amministratore di bootstrap (`KC_BOOTSTRAP_ADMIN_USERNAME` e `KC_BOOTSTRAP_ADMIN_PASSWORD` dell'env).
+2. Selezionare il realm `KEYCLOAK_REALM_NAME`, poi **Users → Add user**: username, email, nome e cognome, **Email verified** attivo, gruppo `platform-users` (o `platform-admins`).
+3. Nella scheda **Credentials** impostare una password con **Temporary** attivo: al primo login Keycloak ne chiede una nuova.
+
+L'utente esiste solo su Keycloak: basta per accedere a Swagger e alla console. Gli utenti gestiti dall'applicazione si creano invece tramite l'API di Identity, che li registra sia su Keycloak sia nel database.
+
+Un realm gia' importato con una versione precedente del template puo' contenere l'utente demo `tonino`: eliminarlo, o cambiargli la password, dalla console.
+
+## Verifica
+
 Verifica offline del comando (API simulate):
 
 ```powershell
