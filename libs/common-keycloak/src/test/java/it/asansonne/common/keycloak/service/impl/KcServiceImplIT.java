@@ -116,6 +116,12 @@ class KcServiceImplIT {
     assertThat(kcService.updateKcUser(created.id(),
         UpdateKcUser.builder().email(newEmail).build()).email()).isEqualTo(newEmail);
 
+    KcUser renamed = kcService.updateKcUser(created.id(),
+        UpdateKcUser.builder().name("Maria").surname("Verdi").build());
+    assertThat(renamed.firstName()).isEqualTo("Maria");
+    assertThat(renamed.lastName()).isEqualTo("Verdi");
+    assertThat(renamed.email()).isEqualTo(newEmail);
+
     assertThat(kcService.disableKcUser(created.id(), false)).isTrue();
     assertThat(kcService.findUserByUuid(created.id()).enabled()).isFalse();
 

@@ -73,6 +73,16 @@ class RestCallTest {
   }
 
   @Test
+  void userUpdateSendsNameAndSurnameAsFirstAndLastName() {
+    assertThat(RestCall.buildPayload(UpdateKcUser.builder()
+        .name("Ada").surname("Lovelace").email("ada@example.com").build()))
+        .containsOnly(
+            Map.entry("firstName", "Ada"),
+            Map.entry("lastName", "Lovelace"),
+            Map.entry("email", "ada@example.com"));
+  }
+
+  @Test
   void enabledFlagPayload() {
     assertThat(RestCall.buildPayload(false)).containsOnly(Map.entry("enabled", false));
   }
