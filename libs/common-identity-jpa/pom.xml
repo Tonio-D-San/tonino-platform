@@ -40,5 +40,42 @@
             <groupId>it.asansonne</groupId>
             <artifactId>common-keycloak</artifactId>
         </dependency>
+
+        <!-- ===== DA QUI: dipendenze aggiunte per E7.1 (test di integrazione su PostgreSQL) ===== -->
+        <!-- @DataJpaTest, Hibernate e l'autoconfigurazione JPA per i test *IT -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- @ServiceConnection: il DataSource dei test punta al container -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Container PostgreSQL -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Driver JDBC -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- ===== DA QUI: plugin aggiunti per E7.1 ===== -->
+            <!-- Esegue i test *IT nelle fasi integration-test e verify (configurazione dal parent Spring Boot) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 </project>

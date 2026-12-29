@@ -1,6 +1,6 @@
 -- Notes:
 -- - created_at and updated_at are stored as epoch milliseconds, matching the Java Long fields.
--- - uuid uses gen_random_uuid(), provided by pgcrypto.
+-- - uuid is the primary key, as in BaseModel; it uses gen_random_uuid(), provided by pgcrypto.
 -- - The Java application can still provide UUID.randomUUID(); this DB default is useful for direct SQL inserts.
 -- - updated_at is automatically refreshed through a trigger, mirroring @PreUpdate.
 
@@ -11,18 +11,15 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS groups (
-    id BIGSERIAL PRIMARY KEY,
-
-    uuid UUID NOT NULL DEFAULT gen_random_uuid(),
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     created_at BIGINT NOT NULL DEFAULT (floor(extract(epoch from clock_timestamp()) * 1000))::BIGINT,
     updated_at BIGINT NOT NULL DEFAULT (floor(extract(epoch from clock_timestamp()) * 1000))::BIGINT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
 
     role VARCHAR(255) NOT NULL,
     path VARCHAR(255) NOT NULL,
-    description TEXT,
+    description VARCHAR(255),
 
-    CONSTRAINT uk_groups_uuid UNIQUE (uuid),
     CONSTRAINT uk_groups_role UNIQUE (role)
 );
 
@@ -31,9 +28,7 @@ CREATE TABLE IF NOT EXISTS groups (
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS users (
-    id BIGSERIAL PRIMARY KEY,
-
-    uuid UUID NOT NULL DEFAULT gen_random_uuid(),
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     created_at BIGINT NOT NULL DEFAULT (floor(extract(epoch from clock_timestamp()) * 1000))::BIGINT,
     updated_at BIGINT NOT NULL DEFAULT (floor(extract(epoch from clock_timestamp()) * 1000))::BIGINT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -42,14 +37,13 @@ CREATE TABLE IF NOT EXISTS users (
     surname VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     phone_number VARCHAR(255) NOT NULL,
-    group_id BIGINT NOT NULL,
+    group_id UUID NOT NULL,
 
-    CONSTRAINT uk_users_uuid UNIQUE (uuid),
     CONSTRAINT uk_users_email UNIQUE (email),
 
     CONSTRAINT fk_users_group
         FOREIGN KEY (group_id)
-        REFERENCES groups (id)
+        REFERENCES groups (uuid)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
