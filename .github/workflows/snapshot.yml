@@ -1,0 +1,58 @@
+# Pubblica la SNAPSHOT su GitHub Packages a ogni push su main (merge della release PR).
+# Se la versione del reactor non è -SNAPSHOT (commit di release) non pubblica nulla: le release
+# partono dal tag (release.yml).
+# Autenticazione con GITHUB_TOKEN: nessun token nel repository.
+name: Snapshot
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+# Mai due pubblicazioni della stessa SNAPSHOT in parallelo (RELEASING.md).
+concurrency:
+  group: snapshot-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Version
+        id: version
+        run: |
+          version=$(sed -n 's:.*<revision>\(.*\)</revision>.*:\1:p' pom.xml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-SNAPSHOT ]]; then
+            echo "snapshot=true" >> "$GITHUB_OUTPUT"
+            echo "Pubblico $version"
+          else
+            echo "snapshot=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Versione $version non SNAPSHOT: nessuna pubblicazione (le release partono dal tag)."
+          fi
+
+      - name: JDK 25 and Maven settings
+        if: steps.version.outputs.snapshot == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: '25'
+          cache: maven
+          server-id: asansonne
+          server-username: MAVEN_USERNAME
+          server-password: MAVEN_PASSWORD
+
+      - name: mvn clean deploy
+        if: steps.version.outputs.snapshot == 'true'
+        env:
+          MAVEN_USERNAME: ${{ github.actor }}
+          MAVEN_PASSWORD: ${{ github.token }}
+        run: ./mvnw -B -ntp clean deploy

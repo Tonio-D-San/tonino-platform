@@ -1,0 +1,61 @@
+# Build e test di tutto il reactor su ogni PR verso develop, main ed epic/*.
+# Il riepilogo dei test per modulo finisce nel sommario del job; se un test fallisce, i report
+# Surefire restano scaricabili come artifact.
+name: Build
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+      - 'epic/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: '25'
+          cache: maven
+
+      - name: mvn clean verify
+        run: ./mvnw -B -ntp clean verify
+
+      - name: Test summary
+        if: always()
+        run: |
+          {
+            echo "## Test"
+            echo
+            echo "| Modulo | Test | Falliti | Errori | Saltati |"
+            echo "| --- | ---: | ---: | ---: | ---: |"
+            for dir in libs/*/target/surefire-reports; do
+              [ -d "$dir" ] || continue
+              module=$(basename "$(dirname "$(dirname "$dir")")")
+              sum() { grep -ho "$1=\"[0-9]*\"" "$dir"/TEST-*.xml 2>/dev/null \
+                | grep -o '[0-9]*' | awk '{ s += $1 } END { print s + 0 }'; }
+              echo "| $module | $(sum tests) | $(sum failures) | $(sum errors) | $(sum skipped) |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Surefire reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: libs/*/target/surefire-reports/
+          retention-days: 7

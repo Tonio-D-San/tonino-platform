@@ -105,13 +105,15 @@ Finché la CI non esiste (milestone 1.4.0), i gate si eseguono in locale e l'esi
 
 ## Release
 
-1. Release PR `develop` → `main`, gate superati, merge.
-2. Pubblicazione `X.Y.0-SNAPSHOT` da `main` (skill `deploy-libs`, vedi [RELEASING.md](../../RELEASING.md)).
-3. A milestone conclusa (tutte le issue chiuse):
-   - `./mvn-version.ps1 -Version X.Y.0`, poi `./mvn-deploy.cmd verify` e `./mvn-deploy.cmd deploy`;
-   - tag `vX.Y.0` e GitHub Release con le note (le issue della milestone);
+`main` e `develop` sono protetti da un ruleset: ogni modifica passa da una PR con i check `verify` e `issue-link` verdi, solo merge commit, niente force push né cancellazione, nessuna eccezione. Anche i commit di versione passano quindi da una PR.
+
+1. Release PR `develop` → `main`, gate superati, merge. Il workflow `snapshot.yml` pubblica `X.Y.0-SNAPSHOT` da solo.
+2. A milestone conclusa (tutte le issue chiuse):
+   - branch `release/X.Y.0` da `main` con `./mvn-version.ps1 -Version X.Y.0`, commit `Set version X.Y.0`, PR verso `main` e merge (la SNAPSHOT non parte: la versione non è `-SNAPSHOT`);
+   - tag `vX.Y.0` su `main`, creato e pushato da una persona: il workflow `release.yml` controlla tag e versione, pubblica e crea la GitHub Release con le note generate (si possono riscrivere dopo);
    - chiusura della milestone;
-   - `develop` passa a `X.(Y+1).0-SNAPSHOT`.
+   - branch da `develop` con il merge di `main` e `./mvn-version.ps1 -Version X.(Y+1).0-SNAPSHOT`, PR verso `develop` e merge.
+3. Se un workflow di pubblicazione fallisce, il piano B è la skill `deploy-libs` (vedi [RELEASING.md](../../RELEASING.md)).
 
 ## Servizi
 
