@@ -74,6 +74,11 @@
         <maven.compiler.release>25</maven.compiler.release>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
+        <!-- ===== DA QUI: proprieta' aggiunte per E8.1 ===== -->
+        <!-- SonarCloud: il token arriva dalla variabile d'ambiente SONAR_TOKEN. -->
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.organization>tonio-d-san</sonar.organization>
+        <sonar.projectKey>Tonio-D-San_tonino-platform</sonar.projectKey>
     </properties>
 
     <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -222,6 +227,14 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
+                </plugin>
+
+                <!-- ===== DA QUI: plugin aggiunti per E8.1 ===== -->
+                <!-- Analisi SonarCloud: org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>5.9.0.7382</version>
                 </plugin>
 
             </plugins>
