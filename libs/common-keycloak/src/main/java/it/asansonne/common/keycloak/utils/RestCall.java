@@ -94,6 +94,8 @@ public class RestCall {
 
   public static Map<String, Object> buildPayload(UpdateKcUser request) {
     Map<String, Object> payload = new LinkedHashMap<>();
+    FIRST_NAME.put(payload, request.name());
+    LAST_NAME.put(payload, request.surname());
     EMAIL.put(payload, request.email());
     return payload;
   }
