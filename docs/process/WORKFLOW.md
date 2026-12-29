@@ -95,11 +95,12 @@ Se il difetto è in una versione già pubblicata, usa `hotfix/<n>-<slug>` da `ma
 | Quando | Cosa | Strumento |
 | --- | --- | --- |
 | Ogni PR | build + unit test | `mvn clean verify`, JUnit 5, Mockito, AssertJ |
+| Ogni PR e push in `develop`/`main` | analisi statica e copertura | SonarCloud con JaCoCo (job `verify` di `build.yml`); in locale `mvn-sonar.cmd` con `SONAR_TOKEN` |
 | PR epica → `develop` | integrazione | Testcontainers (PostgreSQL, Keycloak) |
 | Release PR | smoke | `docker compose up` + health check (actuator), Postman/Newman |
 | Release PR | e2e | Postman collection con Newman (API), Playwright (console) |
 | Release PR | carico | k6, con soglie su p95 ed error rate |
-| Release PR | sicurezza | OWASP dependency-check (profilo `security-scan`), Trivy sulle immagini, SonarCloud |
+| Release PR | sicurezza | OWASP dependency-check (profilo `security-scan`), Trivy sulle immagini |
 
 Finché la CI non esiste (milestone 1.4.0), i gate si eseguono in locale e l'esito va riportato nella PR.
 
