@@ -43,13 +43,16 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: mvn clean verify
-        run: ./mvnw -B -ntp clean verify
-
-      # Senza il secret (es. PR da fork) l'analisi viene saltata e la build resta valida.
-      - name: SonarCloud
-        if: env.SONAR_TOKEN != ''
-        run: ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+      # L'analisi SonarCloud gira nella stessa invocazione di verify: cosi' ogni modulo vede le
+      # classi dei moduli del reactor da cui dipende. Senza il secret (es. PR da fork) viene
+      # saltata e la build resta valida.
+      - name: mvn clean verify + SonarCloud
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            ./mvnw -B -ntp clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          else
+            ./mvnw -B -ntp clean verify
+          fi
 
       - name: Test summary
         if: always()
