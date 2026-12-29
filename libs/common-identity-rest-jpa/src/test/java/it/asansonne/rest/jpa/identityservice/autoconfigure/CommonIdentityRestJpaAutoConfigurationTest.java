@@ -20,6 +20,7 @@ import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 class CommonIdentityRestJpaAutoConfigurationTest {
   private static final Class<?> AUTO_CONFIGURATION = CommonIdentityRestJpaAutoConfiguration.class;
@@ -51,6 +52,12 @@ class CommonIdentityRestJpaAutoConfigurationTest {
     assertThat(AUTO_CONFIGURATION.getAnnotation(EnableJpaRepositories.class)).isNull();
     assertThat(candidates.getCandidates())
         .contains(CommonIdentityJpaAutoConfiguration.class.getName());
+  }
+
+  @Test
+  void leavesSchedulingToTheService() {
+    // Nessun @Scheduled nella libreria: attivare lo scheduling è una scelta del servizio.
+    assertThat(AUTO_CONFIGURATION.getAnnotation(EnableScheduling.class)).isNull();
   }
 
   @Test
