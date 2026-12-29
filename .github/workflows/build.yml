@@ -1,6 +1,8 @@
-# Build e test di tutto il reactor su ogni PR verso develop, main ed epic/*.
-# Il riepilogo dei test per modulo (unitari e di integrazione) finisce nel sommario del job; se un
-# test fallisce, i report Surefire e Failsafe restano scaricabili come artifact.
+# Build e test di tutto il reactor su ogni PR verso develop, main ed epic/* e su ogni push in
+# develop e main. Il riepilogo dei test per modulo (unitari e di integrazione) finisce nel sommario
+# del job; se un test fallisce, i report Surefire e Failsafe restano scaricabili come artifact.
+# Con il secret SONAR_TOKEN la stessa build viene analizzata su SonarCloud, con la copertura JaCoCo:
+# le PR ricevono il quality gate, i push aggiornano l'analisi dei branch.
 name: Build
 
 on:
@@ -9,21 +11,30 @@ on:
       - develop
       - main
       - 'epic/**'
+  push:
+    branches:
+      - develop
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.event.pull_request.number }}
+  group: build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Storia completa: SonarCloud la usa per il codice nuovo e per l'autore delle righe.
+          fetch-depth: 0
 
       - name: JDK 25
         uses: actions/setup-java@v6
@@ -34,6 +45,11 @@ jobs:
 
       - name: mvn clean verify
         run: ./mvnw -B -ntp clean verify
+
+      # Senza il secret (es. PR da fork) l'analisi viene saltata e la build resta valida.
+      - name: SonarCloud
+        if: env.SONAR_TOKEN != ''
+        run: ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
 
       - name: Test summary
         if: always()
