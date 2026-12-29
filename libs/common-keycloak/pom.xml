@@ -46,6 +46,25 @@
             <groupId>org.springframework.data</groupId>
             <artifactId>spring-data-commons</artifactId>
         </dependency>
+
+        <!-- ===== DA QUI: dipendenze aggiunte per E7.2 (test di integrazione su Keycloak) ===== -->
+        <!-- GenericContainer per Keycloak, con l'immagine ufficiale -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- ===== DA QUI: plugin aggiunti per E7.2 ===== -->
+            <!-- Esegue i test *IT nelle fasi integration-test e verify (configurazione dal parent Spring Boot) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>
