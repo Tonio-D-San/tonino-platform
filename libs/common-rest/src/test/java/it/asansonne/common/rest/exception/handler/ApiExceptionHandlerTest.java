@@ -60,6 +60,7 @@ class ApiExceptionHandlerTest {
 
     mvc.perform(get("/fail"))
         .andExpect(status().is(expected.value()))
+        .andExpect(jsonPath("$.status").value(expected.value()))
         .andExpect(jsonPath("$.message").value(error.getMessage()));
   }
 
@@ -83,6 +84,7 @@ class ApiExceptionHandlerTest {
 
     mvc.perform(get("/fail"))
         .andExpect(status().is(expected.value()))
+        .andExpect(jsonPath("$.status").value(expected.value()))
         .andExpect(jsonPath("$.message").value(code));
   }
 

@@ -22,6 +22,8 @@ class AuthorizationAuthenticationHandlerTest {
 
     assertThat(response.getStatus()).isEqualTo(403);
     assertThat(response.getContentType()).isEqualTo("application/json");
+    assertThat(mapper.readTree(response.getContentAsString()).get("status").asInt())
+        .isEqualTo(403);
     assertThat(mapper.readTree(response.getContentAsString()).get("message").asString())
         .isEqualTo("Access Denied");
   }
@@ -32,6 +34,8 @@ class AuthorizationAuthenticationHandlerTest {
 
     assertThat(response.getStatus()).isEqualTo(401);
     assertThat(response.getContentType()).isEqualTo("application/json");
+    assertThat(mapper.readTree(response.getContentAsString()).get("status").asInt())
+        .isEqualTo(401);
     assertThat(mapper.readTree(response.getContentAsString()).get("message").asString())
         .isEqualTo("Bad credentials");
   }
