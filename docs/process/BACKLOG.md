@@ -118,26 +118,26 @@ Label: `type:epic`, `area:process` · Milestone: 1.3.0
 - **E5.1 – Release PR develop → main e SNAPSHOT** (`type:task`)
 - **E5.2 – Release 1.3.0, tag e GitHub Release** (`type:task`)
 
-### E6 – Pipeline CI
+### E6 – Pipeline CI (#26)
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 
-- **E6.1 – Workflow build e test su PR** (`type:task`): `mvn clean verify` con JDK 25 su ogni PR verso `epic/*`, `develop`, `main`.
-- **E6.2 – Pubblicazione SNAPSHOT su merge in main** (`type:task`): deploy su GitHub Packages con `GITHUB_TOKEN`.
-- **E6.3 – Release da tag** (`type:task`): un tag `vX.Y.Z` pubblica la release e crea la GitHub Release.
-- **E6.4 – Branch protection su main e develop** (`type:task`): check obbligatori, niente push diretti.
-- **E6.5 – Controllo del collegamento PR → issue** (`type:task`)
+- **E6.1 – Workflow build e test su PR** (#27, `type:task`): `mvn clean verify` con JDK 25 su ogni PR verso `epic/*`, `develop`, `main`.
+- **E6.2 – Pubblicazione SNAPSHOT su merge in main** (#28, `type:task`): deploy su GitHub Packages con `GITHUB_TOKEN`.
+- **E6.3 – Release da tag** (#29, `type:task`): un tag `vX.Y.Z` pubblica la release e crea la GitHub Release.
+- **E6.4 – Branch protection su main e develop** (#30, `type:task`): check obbligatori, niente push diretti.
+- **E6.5 – Controllo del collegamento PR → issue** (#31, `type:task`)
   Un workflow su `pull_request` (eventi `opened`, `edited`, `synchronize`) fallisce se il testo della PR non contiene `Closes #<numero>`. Nato dalla PR #7, rimasta con `Closes #` senza numero e quindi non collegata alla #5.
   Accettazione: una PR senza `Closes #<numero>` ha il check rosso; con il numero è verde. Il check è tra quelli obbligatori di E6.4.
-- **E6.6 – Chiudere in automatico le issue dei task al merge sull'epica** (`type:task`, milestone 1.3.0)
+- **E6.6 – Chiudere in automatico le issue dei task al merge sull'epica** (#78, `type:task`, milestone 1.3.0)
   Workflow su `pull_request` `closed` (merged) verso `epic/**` e `main`: chiude le issue citate con `Closes|Fixes|Resolves #n`. Solo `GITHUB_TOKEN` con `issues: write`, nessun checkout.
   Accettazione: al merge di una PR task → `epic/*` la issue citata si chiude da sola; le PR verso `develop` restano alla chiusura nativa di GitHub.
 
-### E7 – Test di integrazione
+### E7 – Test di integrazione (#32)
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
 
-- **E7.1 – Testcontainers PostgreSQL per le librerie identity** (`type:task`)
-  Accettazione: su PostgreSQL reale verificati `GroupRepository.existsByUuidAndUsersIsNotEmpty` e il rollback di `GroupComponentImpl.deleteByUuid` quando Keycloak fallisce (oggi coperti solo da mock).
-- **E7.2 – Testcontainers Keycloak per common-keycloak** (`type:task`), con il realm di `services/keycloak`.
+- **E7.1 – Testcontainers PostgreSQL per le librerie identity** (#33, `type:task`)
+  Accettazione: su PostgreSQL reale verificati `GroupRepository.existsByUuidAndUsersIsNotEmpty` e il rollback di `GroupManagerImpl.deleteByUuid` quando Keycloak fallisce (oggi coperti solo da mock).
+- **E7.2 – Testcontainers Keycloak per common-keycloak** (#34, `type:task`), con il realm di `services/keycloak`.
 
 ### E8 – Qualità e sicurezza
 Label: `type:epic`, `area:infra` · Milestone: 1.4.0
@@ -216,3 +216,27 @@ Decisione: [`docs/decisions/0001-common-identity-jpa.md`](../decisions/0001-comm
 - **E13.5 – Documentazione dei moduli identity** (`type:task`)
   README di `common-identity-jpa` e delle due librerie, tabella del `README.md` di root e di `.claude/CLAUDE.md`.
   Accettazione: chi legge sa quale dipendenza usare e cosa contiene ogni modulo.
+
+### E14 – Correzioni emerse da test e CI (#123)
+Label: `type:epic`, `area:process` · Milestone: 1.4.0
+
+Difetti e pulizie trovati con i test di integrazione (E7) e la CI (E6).
+
+- **E14.1 – Password in chiaro dell'utente tonino nel template del realm** (#124, `type:bug`, `area:infra`)
+  Tolto l'utente demo dal template; `services/keycloak/README.md` spiega come creare un utente di sviluppo.
+- **E14.2 – UpdateKcUser: name, surname e role non arrivano a Keycloak** (#125, `type:bug`, `area:common-keycloak`)
+  `name` e `surname` inviati come `firstName` e `lastName`; `role` deprecato (forRemoval), i ruoli passano a E15.
+- **E14.3 – Rimuovere @EnableScheduling da CommonIdentityRestJpaAutoConfiguration** (#126, `type:task`, `area:common-identity`)
+- **E14.4 – Formato del campo status in ExceptionMessage** (#127, `type:task`, `area:common-core`)
+  In JSON `status` è il codice HTTP numerico (`403`), come in RFC 9457.
+- **E14.5 – Numeri delle issue di E6, E7 ed E14 in BACKLOG.md** (#128, `type:task`, `area:process`)
+- **Rimuovere JacksonConfig (ObjectMapper Jackson 2) da common-core** (#106, `type:task`, `area:common-core`)
+
+### E15 – Ruoli degli utenti e autorizzazioni (#130)
+Label: `type:epic`, `area:common-identity` · Milestone: 1.5.0
+
+Ruolo = gruppo Keycloak dell'utente; i ruoli client di `identity-api` legati ai gruppi diventano le authority `ROLE_*`.
+
+- **E15.1 – Cambio del gruppo (ruolo) di un utente** (#131, `type:task`, `area:common-identity`)
+- **E15.2 – Ruoli client di identity-api associati ai gruppi del realm** (#132, `type:task`, `area:infra`)
+- **E15.3 – Autorizzazione per ruolo in identity-service** (#133, `type:task`, `area:identity-service`)
