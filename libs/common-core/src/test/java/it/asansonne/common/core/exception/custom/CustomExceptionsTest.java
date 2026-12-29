@@ -25,7 +25,7 @@ class CustomExceptionsTest {
       throws Exception {
     var error = create(type, "error.test.code", new Object[] {"a", 1});
 
-    assertThat(error).hasMessage("error.test.code");
+    assertThat(error).hasMessage("error.test.broken-on-purpose");
     assertThat(error).hasFieldOrPropertyWithValue("errorCode", "error.test.code");
     assertThat(error).hasFieldOrPropertyWithValue("args", new Object[] {"a", 1});
   }
