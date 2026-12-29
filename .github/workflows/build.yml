@@ -1,6 +1,6 @@
 # Build e test di tutto il reactor su ogni PR verso develop, main ed epic/*.
-# Il riepilogo dei test per modulo finisce nel sommario del job; se un test fallisce, i report
-# Surefire restano scaricabili come artifact.
+# Il riepilogo dei test per modulo (unitari e di integrazione) finisce nel sommario del job; se un
+# test fallisce, i report Surefire e Failsafe restano scaricabili come artifact.
 name: Build
 
 on:
@@ -41,21 +41,24 @@ jobs:
           {
             echo "## Test"
             echo
-            echo "| Modulo | Test | Falliti | Errori | Saltati |"
-            echo "| --- | ---: | ---: | ---: | ---: |"
-            for dir in libs/*/target/surefire-reports; do
+            echo "| Modulo | Tipo | Test | Falliti | Errori | Saltati |"
+            echo "| --- | --- | ---: | ---: | ---: | ---: |"
+            for dir in libs/*/target/surefire-reports libs/*/target/failsafe-reports; do
               [ -d "$dir" ] || continue
               module=$(basename "$(dirname "$(dirname "$dir")")")
+              case "$dir" in *failsafe*) kind=integrazione ;; *) kind=unitari ;; esac
               sum() { grep -ho "$1=\"[0-9]*\"" "$dir"/TEST-*.xml 2>/dev/null \
                 | grep -o '[0-9]*' | awk '{ s += $1 } END { print s + 0 }'; }
-              echo "| $module | $(sum tests) | $(sum failures) | $(sum errors) | $(sum skipped) |"
+              echo "| $module | $kind | $(sum tests) | $(sum failures) | $(sum errors) | $(sum skipped) |"
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Surefire reports
+      - name: Test reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: surefire-reports
-          path: libs/*/target/surefire-reports/
+          name: test-reports
+          path: |
+            libs/*/target/surefire-reports/
+            libs/*/target/failsafe-reports/
           retention-days: 7
