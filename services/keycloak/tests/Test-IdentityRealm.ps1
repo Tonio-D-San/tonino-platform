@@ -111,6 +111,11 @@ $basic = $template.clientScopes | Where-Object { $_.name -eq 'basic' }
 if (!($basic.protocolMappers | Where-Object {
     $_.protocolMapper -eq 'oidc-sub-mapper' -and $_.config.'access.token.claim' -eq 'true'
 })) { throw 'Access tokens must include the user subject.' }
+# Il template è pubblico: nessun utente importato può avere una password (vedi #124).
+$withCredentials = @($template.users | Where-Object { $_.credentials })
+if ($withCredentials) {
+    throw "Realm template must not define user credentials: $(($withCredentials | ForEach-Object { $_.username }) -join ', ')"
+}
 $credential = [PSCredential]::new('test-admin', (ConvertTo-SecureString 'test-password' -AsPlainText -Force))
 & $setup -EnvFile 'mock.env' -AdminCredential $credential
 $frontend = $identityRealmTestState.clients['identity-swagger']
